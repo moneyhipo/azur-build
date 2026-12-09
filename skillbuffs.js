@@ -797,6 +797,10 @@ export const SKILL_BUFFS = {
     {
      "s": 3,
      "k": 0
+    },
+    {
+     "s": 3,
+     "k": 1
     }
    ],
    "off": [
@@ -838,6 +842,10 @@ export const SKILL_BUFFS = {
     {
      "s": 3,
      "k": 0
+    },
+    {
+     "s": 3,
+     "k": 1
     }
    ],
    "stats": [

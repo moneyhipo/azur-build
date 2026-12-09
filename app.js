@@ -356,14 +356,30 @@ function stepBreakEntry(st) {
   const v = stepValue(st);
   if (!v) return null;
   if (v.kibo) return BD.brk?.kibos?.[v.kibo.id]?.[v.kslot] ?? null; // 키보: tools/build_kibo_break.py, lv[원천맥 단계-1]
-  return BD.brk?.chars?.[v.ch.id]?.[v.skill.slot]?.[v.combo ? v.combo.ks[0] : st.param] ?? null;
+  return brkOf(v.ch.id, v.skill, v.combo ? v.combo.ks[0] : st.param);
+}
+// 보정 뒤 칸 k의 강인도 항목. 칸을 합치거나 늘린 스킬(skillfix brkMap)은 보정 전 칸들을 배수만큼 더한 값
+const brkCache = new Map();
+function brkOf(cid, skill, k) {
+  const row = BD.brk?.chars?.[cid]?.[skill.slot];
+  const m = skill.brkMap?.[k];
+  if (!m || (m.length === 1 && m[0][0] === k && m[0][1] === 1)) return row?.[k] ?? null;
+  const key = `${cid}:${skill.slot}:${k}`;
+  if (brkCache.has(key)) return brkCache.get(key);
+  const es = m.map(([j, t]) => [row?.[j], t]);
+  const e = !m.length || es.some(([x]) => !x?.lv) ? null : {
+    lv: es[0][0].lv.map((_, i) => es.reduce((a, [x, t]) => a + x.lv[i] * t, 0)),
+    ok: es.every(([x]) => x.ok), note: "보정 전 칸 합: " + m.map(([j, t]) => `${j}×${t}`).join(" + "),
+  };
+  brkCache.set(key, e);
+  return e;
 }
 function stepBreakCoef(st) {
   const v = stepValue(st), e = stepBreakEntry(st);
   if (v?.kibo) return e?.lv?.[(v.skill.lv ?? 1) - 1] ?? 0;
   if (v?.combo?.cast) { // 한 번 시전 묶음: 칸마다 강인도 계수를 더함
     const lv = skillLevel(v.ch, v.skill) - 1;
-    return v.combo.ks.reduce((a, k) => a + (BD.brk?.chars?.[v.ch.id]?.[v.skill.slot]?.[k]?.lv?.[lv] ?? 0), 0) / v.combo.hits;
+    return v.combo.ks.reduce((a, k) => a + (brkOf(v.ch.id, v.skill, k)?.lv?.[lv] ?? 0), 0) / v.combo.hits;
   }
   const x = e?.lv?.[skillLevel(v.ch, v.skill) - 1] ?? 0;
   return v.combo ? x / v.combo.hits : x;
