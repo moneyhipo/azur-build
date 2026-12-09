@@ -53,7 +53,7 @@ export const AUDIT_FIX = {
   {
    "slot": 1,
    "rename": {
-    "1": "강화 일반 공격 1타"
+    "1": "강화 일반 공격"
    }
   }
  ],

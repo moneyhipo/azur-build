@@ -221,13 +221,28 @@ function resumeAfter(st) {
   return (MARK_RULES[st.c] ?? []).find((r) => r.resume && ruleMatches(r, st, null))?.resume ?? 0;
 }
 
+// 발마다 배율이 다른 행동(사용자 12-09 실측): 표 값은 N발 전체 합계, 발 순번마다 합계에 곱할 몫.
+// 루비 강화 일반 공격: 표 920%(1레벨) = 1~11발 각 60%(20%×3타) + 12발째 260%(마무리 40%×4 + 100%).
+// 외부 계산기 타별 표(_raw/ext_ref/optimizer_heroes.json)와 연습장 영상(12발 39타, 피해 ≈ 합계 920% 기준)이 맞음
+const SHOTS = { "103002:1:1": [...Array(11).fill(60 / 920), 260 / 920] };
+const shotsOf = (st) => SHOTS[`${st.c}:${st.slot}:${st.param}`] ?? null;
+
 // 흐름표 단계마다 일반공격이 몇 타째인지. 같은 캐릭터의 일반공격이 이어지는 동안 1, 2, … N, 1, …
 // 다른 행동이 끼면 끊긴다(그 행동이 "普攻第X段"으로 이어 주면 X타부터)
 function comboHits(steps) {
   let prev = null, n = 0, next = 0;
   let sPrev = null, sN = 0, sAt = -2, iStep = 0; // 여러 단계 묶음 카운터(iStep: 키보·아머 칸을 뺀 행동 순번)
+  let shotN = 0, shotPrev = null, shotAt = -2; // 발 순번(SHOTS): 바로 앞 행동이 같은 캐릭터의 같은 행동이면 다음 발
   return steps.map((st) => {
     if (st.kibo != null || st.mark) return null; // 키보 스킬·아머 파괴 칸은 캐릭터 일반공격 콤보를 끊지 않는다고 봄
+    const w = shotsOf(st);
+    if (w) {
+      const same = shotPrev && shotPrev.c === st.c && shotPrev.slot === st.slot && shotPrev.param === st.param && shotAt === iStep - 1;
+      shotN = same ? (shotN % w.length) + 1 : 1;
+      shotPrev = st; shotAt = iStep++;
+      prev = st; n = 0; next = 0; // 일반 공격 콤보는 끊김
+      return { n: shotN, of: w.length, shot: true };
+    }
     const v = stepValue(st);
     if (v?.combo?.stage) { // 여러 단계 묶음(페페 각성 강공): 바로 앞이 같은 행동이면 다음 단계. 일반공격 콤보는 안 끊음
       const same = sPrev && sPrev.c === st.c && sPrev.slot === st.slot && sPrev.param === st.param && sAt === iStep - 1;
@@ -294,7 +309,7 @@ function stepValue(st) {
   if (!skill) return null;
   const row = skill.levels[skillLevel(ch, skill) - 1];
   const g = castOf(skill, st.param);
-  const c = comboOf(skill, st.param) ?? (g ? { ks: g.ks, hits: g.hits ?? 1, cast: true, stage: (g.hits ?? 1) > 1 } : null); // cast: 한 번 시전 묶음(stage: 여러 단계)
+  const c = comboOf(skill, st.param) ?? (g ? { ks: g.ks, hits: g.hits ?? 1, cast: true, stage: (g.hits ?? 1) > 1, stageW: g.stageW } : null); // cast: 한 번 시전 묶음(stage: 여러 단계)
   const value = c ? c.ks.reduce((a, j) => a + (row?.[j] ?? 0), 0) / c.hits : row?.[st.param] ?? 0;
   return { ch, skill, value, combo: c };
 }
@@ -449,16 +464,19 @@ function levelValue(charId, s, k) {
 // 흐름표를 앞에서부터 따라가며 파티 공용 각인 수를 센다. 단계마다 얻은 것·쓴 것·초월 피해 횟수·피해 증가를 돌려준다.
 // 각인은 속성마다 최대 5개(『蓝原数据机制导论』 6.1, build.js MARK_MAX) — 넘게 얻은 건 버린다
 // 한 단계의 피해 조각(두 속성 일반공격은 속성별로 나눔): [{ v: 배율, el: 속성 }]
-function stepParts(st) {
+// h = comboHits의 이 단계 값(발 순번 SHOTS, 단계별 몫 casts.js stageW에 씀)
+function stepParts(st, h) {
   const v = stepValue(st);
   if (!v) return [];
   if (v.kibo) return [{ v: v.value, el: v.skill.param_element[0], base: "kibo" }];
   const row = v.skill.levels[skillLevel(v.ch, v.skill) - 1] ?? [];
   const pe = v.skill.param_element ?? [];
   const pb = v.skill.param_base ?? [];
+  const w = shotsOf(st);
+  const sw = v.combo?.stageW && h?.stage ? v.combo.stageW[h.n - 1] : null; // 단계마다 칸별 몫
   return v.combo
-    ? v.combo.ks.map((j) => ({ k: j, v: (row[j] ?? 0) / v.combo.hits, el: pe[j], base: pb[j] ?? "atk" }))
-    : [{ k: st.param, v: row[st.param] ?? 0, el: pe[st.param], base: pb[st.param] ?? "atk" }];
+    ? v.combo.ks.map((j, ji) => ({ k: j, v: (row[j] ?? 0) * (sw ? sw[ji] : 1 / v.combo.hits), el: pe[j], base: pb[j] ?? "atk" }))
+    : [{ k: st.param, v: (row[st.param] ?? 0) * (w ? w[(h?.shot ? h.n : 1) - 1] : 1), el: pe[st.param], base: pb[st.param] ?? "atk" }];
 }
 const isHeavy = (skill, k) => skill.kind === "normal" && /重击|投枪/.test(skill.params[k] ?? "");
 
@@ -631,7 +649,7 @@ function simulateMarks(steps, hits, broken = state.broken) {
     }
     out.pool = { ...pool };
     // 이 단계 피해 = 조각마다 배율 × (1 + 피해 증가 합) × (1 + 받는 피해 증가 합)
-    const parts = stepParts(st);
+    const parts = stepParts(st, hits[i]);
     out.base = parts.reduce((a, q) => a + q.v, 0);
     out.applied = new Set();
     out.parts = []; // 실제 피해 계산용(web/build.js stepDamage): 조각마다 배율·피해 증가·받는 피해 증가
@@ -792,7 +810,7 @@ function pushAction(st) {
 
 // 스킬 버튼에 흐름표 몇 번째 칸인지 번호(많으면 ×횟수). 흐름표가 바뀔 때마다(renderFlow) 새로
 // 탄약(사용자 12-09, 루비 설명문): 강공·극한 반격·정확한 방어 +1발, 루비가 각인을 쓰면 12발로 채움(패시브 — 궁극의
-// 무한 탄약도 각인 소모라 같이 채워짐), 강화 일반 공격 1타 = 1발. 최대 12, 시작 0. 키 = "슬롯:칸"
+// 무한 탄약도 각인 소모라 같이 채워짐), 강화 일반 공격 1발 = 탄약 1발(발마다 배율은 SHOTS). 최대 12, 시작 0. 키 = "슬롯:칸"
 // 궁극의 무한 탄약은 안 넣고, 각인을 소모했을 때 전탄 장전(12발)으로만(사용자 12-09)
 const AMMO = { 103002: { max: 12, gain: { "1:4": 1, "4:1": 1, "4:2": 1 }, use: { "1:1": 1 }, refill: true } };
 function ammoTrack(steps, marks) {
@@ -854,7 +872,10 @@ function refreshActBadges() {
     const [c, slot, k] = b.dataset.burst.split(":"), a = AMMO[c], need = a.use[`${slot}:${k}`];
     const n = (ammo[c] ??= ammoNow(Number(c))), shots = Math.floor(n / need);
     b.disabled = !shots;
-    b.querySelector(".ammo").textContent = `${shots}발 · ${pct(shots * (stepValue({ c: Number(c), slot: Number(slot), param: Number(k) })?.value ?? 0))}`;
+    const st0 = { c: Number(c), slot: Number(slot), param: Number(k) }, w = shotsOf(st0);
+    // 발마다 배율이 다르면 1발째부터 shots발까지의 합(이어 쏘던 중이면 실제와 조금 다를 수 있음)
+    const sum = (stepValue(st0)?.value ?? 0) * (w ? w.slice(0, shots).reduce((a, x) => a + x, 0) : shots);
+    b.querySelector(".ammo").textContent = `${shots}발 · ${pct(sum)}`;
   });
   document.querySelectorAll("#party .act[data-act]").forEach((b) => {
     const [c, slot, k] = b.dataset.act.split(":"), a = AMMO[c];
@@ -898,13 +919,23 @@ function skillBlock(i, ch, s) {
     if (g && g.ks[0] !== k) return; // 한 번 시전 묶음은 버튼 하나(web/casts.js)
     const c = comboOf(s, k);
     if (c && c.ks[0] !== k) return; // 두 속성 일반공격은 버튼 하나
-    const value = c ? c.ks.reduce((a, j) => a + (row?.[j] ?? 0), 0) / c.hits : g ? g.ks.reduce((a, j) => a + (row?.[j] ?? 0), 0) / (g.hits ?? 1) : row?.[k] ?? 0;
+    const w = SHOTS[`${ch.id}:${s.slot}:${k}`];
+    const value = c ? c.ks.reduce((a, j) => a + (row?.[j] ?? 0), 0) / c.hits : g ? g.ks.reduce((a, j) => a + (row?.[j] ?? 0), 0) / (g.hits ?? 1)
+      : (row?.[k] ?? 0) * (w ? w[0] : 1);
     grp[groupOf(k)].push(el("button", {
       class: `act act-${groupOf(k)}`,
       "data-act": `${ch.id}:${s.slot}:${k}`,
-      title: c
+      title: w ? `누를 때마다 1발씩 쌓입니다(${w.length}발 연속, 이어 누르면 다음 발).
+${w.length}발 합계 ${pct(row?.[k] ?? 0)}: 1~${w.length - 1}발 각 ${pct(value)}, ${w.length}발째 ${pct((row?.[k] ?? 0) * w[w.length - 1])}(타별 표·연습장 실측, 12-09).
+
+${descFor(s, k)}`
+        : c
         ? `누를 때마다 1타씩 쌓입니다(${c.hits}단).
 타별 배율은 공개 자료에 없어 ${c.hits}단 합계 ${pct(value * c.hits)}를 똑같이 나눈 값입니다.
+
+${descFor(s, k)}`
+        : g?.hits > 1 && g.stageW ? `누를 때마다 1단계씩 쌓입니다(최대 ${g.hits}단계, 일반 공격 콤보는 안 끊음).
+단계별 배율(타별 표·연습장 실측 12-09): ${g.stageW.map((sw, n) => `${n + 1}단계 ${g.ks.map((j, ji) => pct((row?.[j] ?? 0) * sw[ji])).join("+")}`).join(" · ")}
 
 ${descFor(s, k)}`
         : g?.hits > 1 ? `누를 때마다 1단계씩 쌓입니다(최대 ${g.hits}단계, 일반 공격 콤보는 안 끊음).
@@ -926,12 +957,12 @@ ${descFor(s, k)}`
       el("span", { class: "act-no", hidden: "" })));
   });
   if (GAUGE[ch.id] && s.slot === 1) grp.awake.push(el("span", { class: "gauge-line", "data-gauge": ch.id }));
-  // 전탄 격발(사용자 12-09, 루비): 남은 탄약만큼 강화 일반 공격 1타를 한 번에 쌓는다
+  // 전탄 격발(사용자 12-09, 루비): 남은 탄약만큼 강화 일반 공격을 한 발씩 한 번에 쌓는다
   for (const key of Object.keys(AMMO[ch.id]?.use ?? {})) {
     const [slot, k] = key.split(":").map(Number);
     if (slot !== s.slot) continue;
     grp.base.push(el("button", { class: "act burst", "data-burst": `${ch.id}:${key}`,
-      title: "남은 탄약을 전부 써서 강화 일반 공격 1타를 탄약 수만큼 한 번에 흐름표에 넣습니다.",
+      title: "남은 탄약을 전부 써서 강화 일반 공격을 탄약 수만큼(1발씩) 한 번에 흐름표에 넣습니다. 12발이면 합계가 표의 배율과 같습니다.",
       onclick: () => {
         const n = Math.floor(ammoNow(ch.id) / AMMO[ch.id].use[key]);
         if (!n) return;
@@ -1163,7 +1194,7 @@ function renderFlow() {
     const fmtX = (x) => `${buffName(x.from)} ${statName(x.stat)} +${isPct(x.stat) ? pct(x.v) : int(x.v)}`;
     const kxTip = (kx.length ? `\n\n[키보 특기 버프] ${kx.map(fmtX).join(" / ")}` : "") + (sx.length ? `\n\n[스킬 버프] ${sx.map(fmtX).join(" / ")}` : "");
     const h = hits[idx];
-    const label0 = h?.stage ? `${actName(v.skill, st.param)} ${h.n}단계` : h?.n ? `${actName(v.skill, st.param)} ${h.n}타` : h?.after ? `${actName(v.skill, st.param)} (${h.after}타 뒤)` : actName(v.skill, st.param);
+    const label0 = h?.stage ? `${actName(v.skill, st.param)} ${h.n}단계` : h?.shot ? `${actName(v.skill, st.param)} ${h.n}발` : h?.n ? `${actName(v.skill, st.param)} ${h.n}타` : h?.after ? `${actName(v.skill, st.param)} (${h.after}타 뒤)` : actName(v.skill, st.param);
     const label = st.auto ? [label0, el("span", { class: "auto", title: st.auto === "entry" ? "교체 등장 때 저절로 발동" : "퇴장 때 저절로 발동" },
       st.auto === "entry" ? " 등장 자동" : " 퇴장 자동")] : label0;
     if (idx > 0) root.append(st.pair && state.steps[idx - 1]?.pair === st.pair
