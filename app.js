@@ -575,8 +575,8 @@ function simulateMarks(steps, hits, broken = state.broken) {
       if (r.boost) {
         const ok = r.boost.need.some(([e, n]) => (pool[e] ?? 0) >= n);
         const val = levelValue(st.c, r.boost.s, r.boost.k);
-        if (ok) { out.boost += val; out.boostTo.push({ v: val, to: r.boost.to }); }
-        out.notes.push(`피해 증가 ${pct(val)}: ${ok ? "조건 충족" : "각인 부족"}`);
+        if (ok) { out.boost += val; out.boostTo.push({ v: val, to: r.boost.to, add: !!r.boost.add }); }
+        out.notes.push(`${r.boost.add ? "배율" : "피해 증가"} +${pct(val)}: ${ok ? "조건 충족" : "각인 부족"}`);
       }
       if (r.use) {
         const u = r.use, min = u.min ?? 1;
@@ -691,11 +691,15 @@ function simulateMarks(steps, hits, broken = state.broken) {
     out.value = parts.reduce((a, q) => {
       const b = buffBonus(before, st, q.el, brk);
       b.used.forEach((x) => out.applied.add(x));
-      // 각인 피해 증가(boost)는 to에 적힌 칸에만(페페: 땅 칸만). 묶음이 아니면 단계 전체
-      const bo = out.boostTo.reduce((x, o) => x + (!o.to || q.k == null || o.to.includes(q.k) ? o.v : 0), 0);
+      // 각인 피해 증가(boost)는 to에 적힌 칸에만(페페: 땅 칸만). 묶음이 아니면 단계 전체.
+      // add면 피해 증가가 아니라 배율에 더함(샬레 투창 +300%: 연습장 12-10 큰 타 200% → 500%, 실측 확인)
+      const on = (o) => !o.to || q.k == null || o.to.includes(q.k);
+      const bo = out.boostTo.reduce((x, o) => x + (!o.add && on(o) ? o.v : 0), 0);
+      const ad = out.boostTo.reduce((x, o) => x + (o.add && on(o) ? o.v : 0), 0);
       const { k: _k, ...part } = q;
+      part.v = q.v + ad;
       out.parts.push({ ...part, dmg: b.dmg + bo, taken: b.taken });
-      return a + q.v * (1 + b.dmg + bo) * (1 + b.taken);
+      return a + part.v * (1 + b.dmg + bo) * (1 + b.taken);
     }, 0);
     out.applied = [...out.applied];
     out.hasChase = [...buffs.values()].some((b) => b.needBreak);
