@@ -201,9 +201,16 @@
    "grade": "희귀",
    "rarity": 5,
    "kind": "innate",
-   "text": "",
-   "self": [],
-   "buffs": []
+   "text": "自身奇波特技的暴击率提高20%。",
+   "self": [
+    {
+     "stat": "crit",
+     "v": 0.2,
+     "cond": false
+    }
+   ],
+   "buffs": [],
+   "est": true
   },
   "532041": {
    "zh": "奋发·普通",
@@ -243,9 +250,16 @@
    "grade": "희귀",
    "rarity": 5,
    "kind": "innate",
-   "text": "",
-   "self": [],
-   "buffs": []
+   "text": "自身造成伤害后，攻击力提高0.8%，至多提高16%，持续16秒。",
+   "self": [
+    {
+     "stat": "atkPct",
+     "v": 0.008,
+     "cond": true
+    }
+   ],
+   "buffs": [],
+   "est": true
   },
   "532044": {
    "zh": "愉快·普通",
@@ -301,9 +315,21 @@
    "grade": "일반",
    "rarity": 3,
    "kind": "innate",
-   "text": "",
-   "self": [],
-   "buffs": []
+   "text": "自身奇波特技的暴击率提高6%，造成的暴击伤害提高11.3%。",
+   "self": [
+    {
+     "stat": "crit",
+     "v": 0.06,
+     "cond": false
+    },
+    {
+     "stat": "critDmg",
+     "v": 0.113,
+     "cond": false
+    }
+   ],
+   "buffs": [],
+   "est": true
   },
   "532048": {
    "zh": "胆识·优良",
@@ -385,9 +411,16 @@
    "grade": "희귀",
    "rarity": 5,
    "kind": "innate",
-   "text": "",
-   "self": [],
-   "buffs": []
+   "text": "自身施放奇波特技时，攻击力提高20%，持续8秒。",
+   "self": [
+    {
+     "stat": "atkPct",
+     "v": 0.2,
+     "cond": true
+    }
+   ],
+   "buffs": [],
+   "est": true
   },
   "532053": {
    "zh": "专注·普通",
@@ -395,9 +428,16 @@
    "grade": "일반",
    "rarity": 3,
    "kind": "innate",
-   "text": "",
-   "self": [],
-   "buffs": []
+   "text": "获得印记后，自身的超限强度提高15.6%，持续15秒，不可叠加。",
+   "self": [
+    {
+     "stat": "overPct",
+     "v": 0.156,
+     "cond": true
+    }
+   ],
+   "buffs": [],
+   "est": true
   },
   "532054": {
    "zh": "专注·优良",
@@ -405,9 +445,16 @@
    "grade": "우수",
    "rarity": 4,
    "kind": "innate",
-   "text": "",
-   "self": [],
-   "buffs": []
+   "text": "获得印记后，自身的超限强度提高23.4%，持续15秒，不可叠加。",
+   "self": [
+    {
+     "stat": "overPct",
+     "v": 0.23399999999999999,
+     "cond": true
+    }
+   ],
+   "buffs": [],
+   "est": true
   },
   "532055": {
    "zh": "专注·卓越",
@@ -452,9 +499,21 @@
    "grade": "우수",
    "rarity": 4,
    "kind": "innate",
-   "text": "",
-   "self": [],
-   "buffs": []
+   "text": "战斗开始15秒内，自身攻击力提高7.5%，防御力提高7.5%。",
+   "self": [
+    {
+     "stat": "atkPct",
+     "v": 0.075,
+     "cond": false
+    },
+    {
+     "stat": "defPct",
+     "v": 0.075,
+     "cond": false
+    }
+   ],
+   "buffs": [],
+   "est": true
   },
   "532058": {
    "zh": "利落·卓越",
@@ -573,9 +632,21 @@
    "grade": "희귀",
    "rarity": 5,
    "kind": "innate",
-   "text": "",
-   "self": [],
-   "buffs": []
+   "text": "每10秒，自身攻击力提高10%，防御力提高10%，持续5秒。",
+   "self": [
+    {
+     "stat": "atkPct",
+     "v": 0.1,
+     "cond": false
+    },
+    {
+     "stat": "defPct",
+     "v": 0.1,
+     "cond": false
+    }
+   ],
+   "buffs": [],
+   "est": true
   },
   "532065": {
    "zh": "无私·普通",
@@ -583,9 +654,17 @@
    "grade": "일반",
    "rarity": 3,
    "kind": "innate",
-   "text": "",
+   "text": "自身暴击率及超限会心率降低2%，友方全体架势破坏效率提高3%。",
    "self": [],
-   "buffs": []
+   "buffs": [
+    {
+     "who": "all",
+     "stat": "brkEff",
+     "v": 0.03,
+     "always": true
+    }
+   ],
+   "est": true
   },
   "532066": {
    "zh": "无私·优良",
@@ -647,9 +726,10 @@
    "grade": "희귀",
    "rarity": 5,
    "kind": "innate",
-   "text": "",
+   "text": "施放奇波技能后，自身恢复能量上限1.2%的能量。",
    "self": [],
-   "buffs": []
+   "buffs": [],
+   "est": true
   },
   "532071": {
    "zh": "开心果·普通",
@@ -705,9 +785,17 @@
    "grade": "일반",
    "rarity": 3,
    "kind": "innate",
-   "text": "",
+   "text": "自身施放奇波特技后，友方全体的超限强度提高2%，至多提高6%，持续30秒。",
    "self": [],
-   "buffs": []
+   "buffs": [
+    {
+     "who": "all",
+     "stat": "overPct",
+     "v": 0.06,
+     "onSpecial": true
+    }
+   ],
+   "est": true
   },
   "532075": {
    "zh": "协调·优良",
@@ -749,9 +837,10 @@
    "grade": "일반",
    "rarity": 3,
    "kind": "innate",
-   "text": "",
+   "text": "自身每20秒获得4点能量。",
    "self": [],
-   "buffs": []
+   "buffs": [],
+   "est": true
   },
   "532078": {
    "zh": "从容·优良",
@@ -769,9 +858,10 @@
    "grade": "희귀",
    "rarity": 5,
    "kind": "innate",
-   "text": "",
+   "text": "自身每20秒获得8点能量。",
    "self": [],
-   "buffs": []
+   "buffs": [],
+   "est": true
   },
   "532080": {
    "zh": "开朗·普通",
@@ -779,9 +869,29 @@
    "grade": "일반",
    "rarity": 3,
    "kind": "innate",
-   "text": "",
+   "text": "友方全体攻击力提高1%，暴击率提高1%，造成暴击伤害提高1.5%。",
    "self": [],
-   "buffs": []
+   "buffs": [
+    {
+     "who": "all",
+     "stat": "atkPct",
+     "v": 0.01,
+     "always": true
+    },
+    {
+     "who": "all",
+     "stat": "crit",
+     "v": 0.01,
+     "always": true
+    },
+    {
+     "who": "all",
+     "stat": "critDmg",
+     "v": 0.015,
+     "always": true
+    }
+   ],
+   "est": true
   },
   "532081": {
    "zh": "开朗·优良",
@@ -789,9 +899,29 @@
    "grade": "우수",
    "rarity": 4,
    "kind": "innate",
-   "text": "",
+   "text": "友方全体攻击力提高1.5%，暴击率提高1.5%，造成暴击伤害提高2.2%。",
    "self": [],
-   "buffs": []
+   "buffs": [
+    {
+     "who": "all",
+     "stat": "atkPct",
+     "v": 0.015,
+     "always": true
+    },
+    {
+     "who": "all",
+     "stat": "crit",
+     "v": 0.015,
+     "always": true
+    },
+    {
+     "who": "all",
+     "stat": "critDmg",
+     "v": 0.022000000000000002,
+     "always": true
+    }
+   ],
+   "est": true
   },
   "532082": {
    "zh": "开朗·卓越",
@@ -851,9 +981,23 @@
    "grade": "우수",
    "rarity": 4,
    "kind": "innate",
-   "text": "",
+   "text": "自身施放奇波特技后，友方全体的超限强度提高4%，超限会心率提高4%，持续10秒，不可叠加。",
    "self": [],
-   "buffs": []
+   "buffs": [
+    {
+     "who": "all",
+     "stat": "overPct",
+     "v": 0.04,
+     "onSpecial": true
+    },
+    {
+     "who": "all",
+     "stat": "overCrit",
+     "v": 0.04,
+     "onSpecial": true
+    }
+   ],
+   "est": true
   },
   "532085": {
    "zh": "啦啦队·卓越",
@@ -894,9 +1038,10 @@
    "grade": "우수",
    "rarity": 4,
    "kind": "innate",
-   "text": "",
+   "text": "自身施放奇波特技进行治疗时，造成的治疗效果提高15%。",
    "self": [],
-   "buffs": []
+   "buffs": [],
+   "est": true
   },
   "532088": {
    "zh": "温柔·卓越",
@@ -964,9 +1109,10 @@
    "grade": "희귀",
    "rarity": 5,
    "kind": "innate",
-   "text": "",
+   "text": "友方全体受治疗效果提高3.4%。",
    "self": [],
-   "buffs": []
+   "buffs": [],
+   "est": true
   },
   "532095": {
    "zh": "不屈不挠·普通",
@@ -974,9 +1120,10 @@
    "grade": "일반",
    "rarity": 3,
    "kind": "innate",
-   "text": "",
+   "text": "自身生命值低于50%时，造成的治疗效果提高20%。",
    "self": [],
-   "buffs": []
+   "buffs": [],
+   "est": true
   },
   "532096": {
    "zh": "不屈不挠·优良",
@@ -1044,9 +1191,10 @@
    "grade": "우수",
    "rarity": 4,
    "kind": "innate",
-   "text": "",
+   "text": "自身施放奇波特技时，恢复友方全体各自生命值上限1.5%的生命值。",
    "self": [],
-   "buffs": []
+   "buffs": [],
+   "est": true
   },
   "532103": {
    "zh": "博爱·卓越",
@@ -1054,9 +1202,10 @@
    "grade": "희귀",
    "rarity": 5,
    "kind": "innate",
-   "text": "",
+   "text": "自身施放奇波特技时，恢复友方全体各自生命值上限2%的生命值。",
    "self": [],
-   "buffs": []
+   "buffs": [],
+   "est": true
   },
   "533001": {
    "zh": "机敏·普通",
@@ -1064,9 +1213,16 @@
    "grade": "일반",
    "rarity": 3,
    "kind": "normal",
-   "text": "",
-   "self": [],
-   "buffs": []
+   "text": "自身暴击率提高6.6%。",
+   "self": [
+    {
+     "stat": "crit",
+     "v": 0.066,
+     "cond": false
+    }
+   ],
+   "buffs": [],
+   "est": true
   },
   "533002": {
    "zh": "机敏·优良",
@@ -1138,9 +1294,16 @@
    "grade": "희귀",
    "rarity": 5,
    "kind": "normal",
-   "text": "",
-   "self": [],
-   "buffs": []
+   "text": "自身造成的暴击伤害提高30%。",
+   "self": [
+    {
+     "stat": "critDmg",
+     "v": 0.3,
+     "cond": false
+    }
+   ],
+   "buffs": [],
+   "est": true
   },
   "533007": {
    "zh": "冷静·普通",
@@ -1180,9 +1343,16 @@
    "grade": "희귀",
    "rarity": 5,
    "kind": "normal",
-   "text": "",
-   "self": [],
-   "buffs": []
+   "text": "自身造成的冰属性伤害提高20%。",
+   "self": [
+    {
+     "stat": "amp:冰",
+     "v": 0.2,
+     "cond": false
+    }
+   ],
+   "buffs": [],
+   "est": true
   },
   "533010": {
    "zh": "好胜·普通",
@@ -1206,9 +1376,16 @@
    "grade": "우수",
    "rarity": 4,
    "kind": "normal",
-   "text": "",
-   "self": [],
-   "buffs": []
+   "text": "自身攻击力提高150点。",
+   "self": [
+    {
+     "stat": "atk",
+     "v": 150.0,
+     "cond": false
+    }
+   ],
+   "buffs": [],
+   "est": true
   },
   "533012": {
    "zh": "好胜·卓越",
@@ -1216,9 +1393,16 @@
    "grade": "희귀",
    "rarity": 5,
    "kind": "normal",
-   "text": "",
-   "self": [],
-   "buffs": []
+   "text": "自身攻击力提高200点。",
+   "self": [
+    {
+     "stat": "atk",
+     "v": 200.0,
+     "cond": false
+    }
+   ],
+   "buffs": [],
+   "est": true
   },
   "533013": {
    "zh": "稳重·普通",
@@ -1226,9 +1410,16 @@
    "grade": "일반",
    "rarity": 3,
    "kind": "normal",
-   "text": "",
-   "self": [],
-   "buffs": []
+   "text": "自身防御力提高50点。",
+   "self": [
+    {
+     "stat": "def",
+     "v": 50.0,
+     "cond": false
+    }
+   ],
+   "buffs": [],
+   "est": true
   },
   "533014": {
    "zh": "稳重·优良",
@@ -1332,9 +1523,16 @@
    "grade": "우수",
    "rarity": 4,
    "kind": "normal",
-   "text": "",
-   "self": [],
-   "buffs": []
+   "text": "自身造成的光属性伤害提高15%。",
+   "self": [
+    {
+     "stat": "amp:光",
+     "v": 0.15,
+     "cond": false
+    }
+   ],
+   "buffs": [],
+   "est": true
   },
   "533021": {
    "zh": "正直·卓越",
@@ -1342,9 +1540,16 @@
    "grade": "희귀",
    "rarity": 5,
    "kind": "normal",
-   "text": "",
-   "self": [],
-   "buffs": []
+   "text": "自身造成的光属性伤害提高20%。",
+   "self": [
+    {
+     "stat": "amp:光",
+     "v": 0.2,
+     "cond": false
+    }
+   ],
+   "buffs": [],
+   "est": true
   },
   "533022": {
    "zh": "孤傲·普通",
@@ -1420,9 +1625,10 @@
    "grade": "희귀",
    "rarity": 5,
    "kind": "normal",
-   "text": "",
+   "text": "自身受到的伤害降低8.4%。",
    "self": [],
-   "buffs": []
+   "buffs": [],
+   "est": true
   },
   "533028": {
    "zh": "兴奋·普通",
@@ -1450,9 +1656,10 @@
    "grade": "희귀",
    "rarity": 5,
    "kind": "normal",
-   "text": "",
+   "text": "自身能量恢复速度提高16.8%。该因子效果在奇波对决中不生效。",
    "self": [],
-   "buffs": []
+   "buffs": [],
+   "est": true
   },
   "533031": {
    "zh": "洒脱·普通",
@@ -1476,9 +1683,16 @@
    "grade": "우수",
    "rarity": 4,
    "kind": "normal",
-   "text": "",
-   "self": [],
-   "buffs": []
+   "text": "自身造成的风属性伤害提高15%。",
+   "self": [
+    {
+     "stat": "amp:风",
+     "v": 0.15,
+     "cond": false
+    }
+   ],
+   "buffs": [],
+   "est": true
   },
   "533033": {
    "zh": "洒脱·卓越",
@@ -1486,9 +1700,16 @@
    "grade": "희귀",
    "rarity": 5,
    "kind": "normal",
-   "text": "",
-   "self": [],
-   "buffs": []
+   "text": "自身造成的风属性伤害提高20%。",
+   "self": [
+    {
+     "stat": "amp:风",
+     "v": 0.2,
+     "cond": false
+    }
+   ],
+   "buffs": [],
+   "est": true
   },
   "533034": {
    "zh": "斗士·普通",
@@ -1528,9 +1749,16 @@
    "grade": "희귀",
    "rarity": 5,
    "kind": "normal",
-   "text": "",
-   "self": [],
-   "buffs": []
+   "text": "自身攻击力提高14.3%。",
+   "self": [
+    {
+     "stat": "atkPct",
+     "v": 0.14300000000000002,
+     "cond": false
+    }
+   ],
+   "buffs": [],
+   "est": true
   },
   "533037": {
    "zh": "爽朗·普通",
@@ -1596,9 +1824,10 @@
    "grade": "우수",
    "rarity": 4,
    "kind": "normal",
-   "text": "",
+   "text": "自身奇波技能冷却效率提高12.6%。",
    "self": [],
-   "buffs": []
+   "buffs": [],
+   "est": true
   },
   "533042": {
    "zh": "灵巧·卓越",
@@ -1606,9 +1835,10 @@
    "grade": "희귀",
    "rarity": 5,
    "kind": "normal",
-   "text": "",
+   "text": "自身奇波技能冷却效率提高16.8%。",
    "self": [],
-   "buffs": []
+   "buffs": [],
+   "est": true
   },
   "533043": {
    "zh": "热情·普通",
@@ -1616,9 +1846,16 @@
    "grade": "일반",
    "rarity": 3,
    "kind": "normal",
-   "text": "",
-   "self": [],
-   "buffs": []
+   "text": "自身造成的火属性伤害提高10%。",
+   "self": [
+    {
+     "stat": "amp:火",
+     "v": 0.1,
+     "cond": false
+    }
+   ],
+   "buffs": [],
+   "est": true
   },
   "533044": {
    "zh": "热情·优良",
@@ -1674,9 +1911,16 @@
    "grade": "우수",
    "rarity": 4,
    "kind": "normal",
-   "text": "",
-   "self": [],
-   "buffs": []
+   "text": "自身造成的水属性伤害提高15%。",
+   "self": [
+    {
+     "stat": "amp:水",
+     "v": 0.15,
+     "cond": false
+    }
+   ],
+   "buffs": [],
+   "est": true
   },
   "533048": {
    "zh": "温和·卓越",
@@ -1748,9 +1992,26 @@
    "grade": "일반",
    "rarity": 3,
    "kind": "normal",
-   "text": "",
-   "self": [],
-   "buffs": []
+   "text": "自身攻击力提高1.2%，暴击率提高1.2%，造成的暴击伤害提高1.2%。",
+   "self": [
+    {
+     "stat": "atkPct",
+     "v": 0.012,
+     "cond": false
+    },
+    {
+     "stat": "crit",
+     "v": 0.012,
+     "cond": false
+    },
+    {
+     "stat": "critDmg",
+     "v": 0.012,
+     "cond": false
+    }
+   ],
+   "buffs": [],
+   "est": true
   },
   "533053": {
    "zh": "骁勇·优良",
@@ -1810,9 +2071,21 @@
    "grade": "일반",
    "rarity": 3,
    "kind": "normal",
-   "text": "",
-   "self": [],
-   "buffs": []
+   "text": "自身攻击力提高4%，生命值提高1%。",
+   "self": [
+    {
+     "stat": "atkPct",
+     "v": 0.04,
+     "cond": false
+    },
+    {
+     "stat": "hpPct",
+     "v": 0.01,
+     "cond": false
+    }
+   ],
+   "buffs": [],
+   "est": true
   },
   "533056": {
    "zh": "坚毅·优良",
@@ -2068,9 +2341,16 @@
    "grade": "희귀",
    "rarity": 5,
    "kind": "normal",
-   "text": "",
-   "self": [],
-   "buffs": []
+   "text": "自身超限会心率提高10%。",
+   "self": [
+    {
+     "stat": "overCrit",
+     "v": 0.1,
+     "cond": false
+    }
+   ],
+   "buffs": [],
+   "est": true
   },
   "533073": {
    "zh": "友好·普通",
@@ -2088,9 +2368,10 @@
    "grade": "우수",
    "rarity": 4,
    "kind": "normal",
-   "text": "",
+   "text": "自身造成的治疗效果提高15%。",
    "self": [],
-   "buffs": []
+   "buffs": [],
+   "est": true
   },
   "533075": {
    "zh": "友好·卓越",
@@ -2150,9 +2431,21 @@
    "grade": "희귀",
    "rarity": 5,
    "kind": "normal",
-   "text": "",
-   "self": [],
-   "buffs": []
+   "text": "自身暴击率提高6%，造成的暴击伤害提高16.7%。",
+   "self": [
+    {
+     "stat": "crit",
+     "v": 0.06,
+     "cond": false
+    },
+    {
+     "stat": "critDmg",
+     "v": 0.16699999999999998,
+     "cond": false
+    }
+   ],
+   "buffs": [],
+   "est": true
   },
   "533079": {
    "zh": "强势·普通",
@@ -2286,9 +2579,21 @@
    "grade": "일반",
    "rarity": 3,
    "kind": "normal",
-   "text": "",
-   "self": [],
-   "buffs": []
+   "text": "自身攻击力提高70点，生命值提高200点。",
+   "self": [
+    {
+     "stat": "atk",
+     "v": 70.0,
+     "cond": false
+    },
+    {
+     "stat": "hp",
+     "v": 200.0,
+     "cond": false
+    }
+   ],
+   "buffs": [],
+   "est": true
   },
   "533086": {
    "zh": "健壮·优良",
@@ -2473,9 +2778,21 @@
    "grade": "희귀",
    "rarity": 5,
    "kind": "normal",
-   "text": "",
-   "self": [],
-   "buffs": []
+   "text": "自身造成的暴击伤害提高16%，生命值提高2.2%。",
+   "self": [
+    {
+     "stat": "critDmg",
+     "v": 0.16,
+     "cond": false
+    },
+    {
+     "stat": "hpPct",
+     "v": 0.022000000000000002,
+     "cond": false
+    }
+   ],
+   "buffs": [],
+   "est": true
   },
   "533097": {
    "zh": "洞察力·普通",

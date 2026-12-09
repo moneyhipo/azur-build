@@ -9,7 +9,7 @@ import { DATA as BD, loadBuildData, charStats, finalStats, stepDamage, overDamag
   talentSkillUp, SKILL_UP_SLOT, soulStar, soulStarMax, soulSkillText, kiboBondLv, kiboBondMax,
   kiboSS, KIBO_SS_MAX, KIBO_SS_DEFAULT, kiboBuffText, kiboBuffHits, fromAttrId, kiboUseStats, kiboFinal, finalWith, breakDamage, overAfter, kiboDnaSlots, fxParse,
   kiboLv, KIBO_LV_MAX, KIBO_POT, KIBO_POT_CRIT, KIBO_POT_GRADE, kiboPotLv, favorLv, favorMax, TOTEM_MAX, totemLv, accountLines, KIBO_LV_DEFAULT,
-  ENEMY_DEFAULT, ENEMY_REF, ENEMY_ELS, enemyDefOf, lvBase, gearQLabel, gearQ } from "./build.js?v=56d7f08a66";
+  ENEMY_DEFAULT, ENEMY_REF, ENEMY_ELS, enemyDefOf, lvBase, gearQLabel, gearQ } from "./build.js?v=8a16644415";
 
 const STORE_KEY = "azur-build-v1";
 const COMBAT_KINDS = ["normal", "battle", "link", "ultimate"];
@@ -1754,26 +1754,38 @@ function kiboStatInputs(k, ch) {
     el("div", { class: "dna-head" }, el("b", {}, `${k.name} 상세 스탯`),
       el("label", { class: "pick" }, el("span", {}, "키보 레벨"),
         el("select", { onchange: (e) => setBuild(ch, { kiboLv: Number(e.target.value) }) }, lvOpts))),
-    el("div", { class: "kibo-stat-grid" }, KIBO_STAT_FIELDS.map(([key, label, isPct]) => el("label", { class: ks.manual.includes(key) ? "on" : "" },
-      el("span", { class: "kst-head" }, label, potSel(key, isPct)),
-      el("input", { type: "text", inputmode: "decimal", value: Number.isFinite(ov[key]) ? fmt(ov[key], isPct).replace(/,/g, "") : "",
-        placeholder: fmt(ks.est[key], isPct),
-        title: `흰 숫자(레벨 × 잠재력) ${fmt(ks.white?.[key] ?? 0, isPct)}, 비우면 추정 합계 ${fmt(ks.est[key], isPct)}`,
-        onchange: (e) => set(key, isPct, e.target.value) }),
-      el("small", { class: "kst-white" }, `흰 숫자 ${fmt(ks.white?.[key] ?? 0, isPct)}`)))),
+    // 게임 키보 화면은 HP·공격력·방어만 흰 숫자 + 초록 숫자로 나누고, 나머지는 합계 하나만 보여 준다(optimizer 문서 1.3, 사용자 12-10 "헷갈림")
+    el("div", { class: "kibo-stat-grid" }, KIBO_STAT_FIELDS.map(([key, label, isPct]) => {
+      const split = ["hp", "atk", "def"].includes(key), wv = ks.white?.[key] ?? 0, tot = ks.est[key];
+      return el("label", { class: ks.manual.includes(key) ? "on" : "" },
+        el("span", { class: "kst-head" }, label, potSel(key, isPct)),
+        el("input", { type: "text", inputmode: "decimal", value: Number.isFinite(ov[key]) ? fmt(ov[key], isPct).replace(/,/g, "") : "",
+          placeholder: `추정 ${fmt(tot, isPct)}`,
+          title: `칸에는 게임 화면의 합계(흰 + 초록)를 넣습니다. 비우면 추정 ${fmt(tot, isPct)}`,
+          onchange: (e) => set(key, isPct, e.target.value) }),
+        el("small", { class: "kst-white" }, split
+          ? [el("span", { class: "kst-w", title: "흰 숫자 = 키보 레벨 × 잠재력(게임과 같음)" }, `흰 ${fmt(wv, isPct)}`), " + ",
+            el("span", { class: "kst-g", title: `초록 숫자 = 원천맥 + 인자 + 호감도로 물려받는 ${ch.name} 스탯(추정)` }, `초록 ≈${fmt(Math.max(0, tot - wv), isPct)}`)]
+          : el("span", { title: "게임에서도 흰·초록으로 안 나뉘고 합계만 나오는 값" },
+            Math.abs(tot - wv) > 1e-9 ? `합계만 표시 · 기본 ${fmt(wv, isPct)} + 원천맥·인자 ${fmt(tot - wv, isPct)}` : "합계만 표시")));
+    })),
     el("div", { class: "faint-note" }, ks.manual.length
       ? `게임 합계 ${ks.manual.length}개를 씁니다. 나머지는 추정(회색).`
-      : `레벨과 잠재력 등급을 고르면 흰 숫자는 게임과 같게 나옵니다(사파호른으로 확인). 초록 몫(원천맥 ${k.stage}단계 + 인자 + 호감도로 물려받는 ${ch.name} 스탯 ${pct(k.inherit)})은 추정이라, 게임 "상세 능력치"의 합계를 넣으면 그 값을 씁니다.`));
+      : `칸에는 게임 키보 "상세 능력치"의 합계(흰 + 초록)를 넣으면 그 값을 씁니다. 비우면 회색 추정값. 흰 숫자(레벨 × 잠재력)는 게임과 같고(사파호른으로 확인), 초록(원천맥 ${k.stage}단계 + 인자 + 호감도로 물려받는 ${ch.name} 스탯 ${pct(k.inherit)})은 추정입니다.`));
 }
 
 // 인자 등급(게임 색): 희귀 금색 · 우수 보라 · 일반 파랑 · 플래티넘 분홍 · 결함 회색. 선천 인자는 등급 없는 것도 있음
 const DNA_GRADE = (d) => (d.kind === "special" ? "플래티넘" : d.kind === "bad" ? "결함" : d.grade ?? (d.kind === "innate" ? "선천" : "일반"));
 const DNA_CLS = { "희귀": "g5", "우수": "g4", "일반": "g3", "플래티넘": "g6", "결함": "g1", "선천": "g5" };
+// 국服(1.0.1)·일服(1.0.2) 클라이언트 표 모두 설명 문장이 빈 인자(80개). 등급 있는 것은 다른 등급에서 추정(d.est, build_kibo_dna.py)
+const DNA_NO_TEXT = "설명 없음(게임 데이터에 문장이 없음)";
+const DNA_EST_TIP = "게임 데이터에 이 등급 설명이 없어, 같은 인자 다른 등급 값으로 추정(일반 ×1.5 = 우수, ×2 = 희귀)";
 // 인자 효과 한 줄: 키보 자신 스탯 · 캐릭터·아군·적 효과, 없으면 원문(중국어), 그것도 없으면 "설명 없음"
 function dnaFx(d, ks, ch) {
   const self = (d.self ?? []).map((x) => `키보 ${statName(x.stat)} ${x.v >= 0 ? "+" : ""}${isPct(x.stat) ? pct(x.v) : int(x.v)}${x.cond ? "(조건부)" : ""}`);
   const bufs = (d.buffs ?? []).map((bf) => kiboBuffText(bf, ks) + (ch && !kiboBuffHits(bf, ch) ? " (안 걸림)" : ""));
-  return [...self, ...bufs].join(" · ") || d.text || "설명 없음(데이터에 빠짐)";
+  const s = [...self, ...bufs].join(" · ") || d.text || DNA_NO_TEXT;
+  return d.est && s !== DNA_NO_TEXT ? `${s} (추정)` : s;
 }
 // 인자 고르기 창: 등급 칩(희귀·우수·일반·결함) + 검색 + 줄마다 이름·등급·효과
 function openDnaPicker({ title, ids, cur, ks, ch, onPick }) {
@@ -1835,7 +1847,9 @@ function kiboDnaPicks(k, ch) {
         const n = [...slots]; n[i] = id ?? ""; save({ normal: n.filter(Boolean) });
       }))),
       sel.shiny ? slotBtn("✦ 플래티넘", sel.special, pickFor("플래티넘 인자", sp.special, sel.special, (id) => save({ special: id }))) : ""),
-    (k.dna ?? []).length ? el("ul", { class: "kibo-list" }, k.dna.map((d) => el("li", { title: d.text || "설명 없음(데이터에 빠짐)" },
+    (k.dna ?? []).length ? el("ul", { class: "kibo-list" }, k.dna.map((d) => el("li", { title: (d.text || DNA_NO_TEXT) + (d.est ? `
+
+${DNA_EST_TIP}` : "") },
       el("span", { class: `dna-badge ${DNA_CLS[DNA_GRADE(d)]}` }, DNA_GRADE(d)), " ", el("b", {}, (d.ko ?? d.zh).split("·")[0]), " ", dnaFx(d, k.ks, ch)))) : "",
     el("div", { class: "faint-note" }, "선천 1 + 인자 최대 7칸(반짝 키보는 그중 한 칸이 플래티넘). 선천·플래티넘 목록은 이 키보 종족 것만. 게임 값을 넣었으면 키보 스탯(6개)엔 인자를 다시 더하지 않습니다."));
 }

@@ -75,7 +75,7 @@ export const DATA = { growth: null, gear: null, soul: null, kiboBond: null, kibo
 
 export async function loadBuildData(fetchJson) {
   for (const [k, file] of [["growth", "growth.json"], ["gear", "gear.json"], ["soul", "soul.json"], ["kiboBond", "kibo_bond.json"], ["kiboFx", "kibo_fx.json"], ["brk", "break.json"], ["kiboDna", "kibo_dna.json"], ["account", "account.json"]]) {
-    try { DATA[k] = await fetchJson(`data/${file}?v=135a72dccc`); } catch { DATA[k] = null; }
+    try { DATA[k] = await fetchJson(`data/${file}?v=5e774e1487`); } catch { DATA[k] = null; }
   }
   return DATA;
 }
@@ -373,9 +373,9 @@ function kiboToCarrier(ch, build, kibo, D, out, add) {
     atk: (w.atk + (ss.atk ?? 0) + sv("atk")) * (1 + sv("atkPct")) + Math.floor(inh * (cf?.atk ?? 0) + 1e-6),
     def: (w.def + (ss.def ?? 0) + sv("def")) * (1 + sv("defPct")) + Math.floor(inh * (cf?.def ?? 0) + 1e-6),
     hp: (w.hp + (ss.hp ?? 0) + sv("hp")) * (1 + sv("hpPct")) + Math.floor(inh * (cf?.hp ?? 0) + 1e-6),
-    over: (w.over + sv("over")) * (1 + sv("overPct")),
+    over: (w.over + (ss.over ?? 0) + sv("over")) * (1 + sv("overPct")),
     crit: w.crit + (ss.crit ?? 0) + sv("crit"),
-    brk: w.brk,
+    brk: w.brk + (ss.brk ?? 0), // 원천맥 강인성 파괴치(최대 +25)는 잠재력 배율을 안 받음(optimizer pet-pulse-stage)
   } : null;
   const ov = build?.kiboStats ?? {};
   const ks = est ? Object.fromEntries(Object.entries(est).map(([k, x]) => [k, Number.isFinite(ov[k]) ? ov[k] : x])) : null;
@@ -384,7 +384,7 @@ function kiboToCarrier(ch, build, kibo, D, out, add) {
     ks.white = w;
     ks.manual = Object.keys(ov).filter((k) => Number.isFinite(ov[k]));
     // 키보 화면에 없는 값(치명타 피해·속성 피해 등)은 입력과 상관없이 인자에서
-    ks.extra = { critDmg: sv("critDmg"), pen: sv("pen"), dmg: sv("dmg"), ampAll: sv("ampAll"), overCrit: sv("overCrit"),
+    ks.extra = { critDmg: sv("critDmg"), pen: sv("pen"), dmg: sv("dmg"), ampAll: sv("ampAll"), overCrit: sv("overCrit") + (ss.overCrit ?? 0),
       amp: Object.fromEntries(Object.entries(self).filter(([k]) => k.startsWith("amp:")).map(([k, x]) => [k.slice(4), x])) };
   }
   const name = kibo.name_ko ?? kf.name_ko ?? kibo.name_zh ?? kibo.name ?? kibo.id;

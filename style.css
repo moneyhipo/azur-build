@@ -390,6 +390,8 @@ footer.credit a { color: inherit; }
 .kst-head { display: flex; align-items: center; justify-content: space-between; gap: 4px; }
 .kst-head select.pot { font-size: 11px; padding: 0 2px; max-width: 92px; }
 .kst-white { font-size: 11px; color: #9ca3af; }
+.kst-white .kst-w { color: var(--text, #e5e7eb); font-weight: 600; }
+.kst-white .kst-g { color: #16a34a; font-weight: 600; }
 /* 머리말: 제목 + 피드백 버튼 */
 .title-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 .feedback { font-size: 13px; font-weight: 700; padding: 6px 14px; border-radius: 999px; background: #111827; color: #fff; text-decoration: none; }
