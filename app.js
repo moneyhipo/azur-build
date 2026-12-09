@@ -1,15 +1,15 @@
-import { KIND, ELEMENT_COLOR, ELEMENT, ROLE, KIBO_STAGE, KIBO_TAG, paramName, elements } from "./terms.js?v=efd7fe4ca8";
-import { kindIcon, kiboArt } from "./art.js?v=efd7fe4ca8";
-import { MARK_RULES, MARK_EFFECTS } from "./marks.js?v=efd7fe4ca8";
-import { applySkillFix } from "./skillfix.js?v=efd7fe4ca8";
-import { SKILL_BUFFS } from "./skillbuffs.js?v=efd7fe4ca8";
-import { GRADE_BUFFS } from "./gradebuffs.js?v=efd7fe4ca8";
-import { applyCasts, castOf } from "./casts.js?v=efd7fe4ca8";
+import { KIND, ELEMENT_COLOR, ELEMENT, ROLE, KIBO_STAGE, KIBO_TAG, paramName, elements } from "./terms.js?v=0bde868d49";
+import { kindIcon, kiboArt } from "./art.js?v=0bde868d49";
+import { MARK_RULES, MARK_EFFECTS } from "./marks.js?v=0bde868d49";
+import { applySkillFix } from "./skillfix.js?v=0bde868d49";
+import { SKILL_BUFFS } from "./skillbuffs.js?v=0bde868d49";
+import { GRADE_BUFFS } from "./gradebuffs.js?v=0bde868d49";
+import { applyCasts, castOf } from "./casts.js?v=0bde868d49";
 import { DATA as BD, loadBuildData, charStats, finalStats, stepDamage, overDamage, MARK_MAX, resolveBuild, statName, isPct,
   talentSkillUp, SKILL_UP_SLOT, soulStar, soulStarMax, soulSkillText, kiboBondLv, kiboBondMax,
   kiboSS, KIBO_SS_MAX, KIBO_SS_DEFAULT, kiboBuffText, kiboBuffHits, fromAttrId, kiboUseStats, kiboFinal, finalWith, breakDamage, overAfter, kiboDnaSlots, fxParse,
   kiboLv, KIBO_LV_MAX, KIBO_POT, KIBO_POT_CRIT, KIBO_POT_GRADE, kiboPotLv, favorLv, favorMax, TOTEM_MAX, totemLv, accountLines, KIBO_LV_DEFAULT,
-  ENEMY_DEFAULT, ENEMY_REF, ENEMY_ELS, enemyDefOf, lvBase, gearQLabel, gearQ } from "./build.js?v=efd7fe4ca8";
+  ENEMY_DEFAULT, ENEMY_REF, ENEMY_ELS, enemyDefOf, lvBase, gearQLabel, gearQ } from "./build.js?v=0bde868d49";
 
 const STORE_KEY = "azur-build-v1";
 const COMBAT_KINDS = ["normal", "battle", "link", "ultimate"];
@@ -2063,11 +2063,26 @@ function refreshAccount() {
 // ---------- 일괄 조정 ----------
 // 파티 3명의 성장(별의 은총·조율·호감도·키보·장비·영자)과 하우징 토템을 한 번에. 빈 칸은 그대로 둔다.
 // 현 버전 최고치 = 지금 게임에서 올릴 수 있는 끝(키보 Lv.70), 시스템상 최고치 = 표의 끝(키보 Lv.100). 나머지는 둘이 같다.
+// [키, 이름, 최소, 최대(데이터가 없을 때), 설명]. 칸에 보이는 최대는 bulkHi()가 데이터에서 읽은 값(사용자 12-10: 대충 쓴 숫자 → 실제 최고치)
 const BULK_FIELDS = [
   ["talent", "별의 은총 단계", 0, 12], ["grade", "조율 단계", 0, 6], ["favor", "캐릭터 호감도", 0, 10], ["kiboBond", "키보 호감도", 0, 10],
-  ["kiboSS", "키보 원천맥", 1, 6], ["kiboLv", "키보 레벨", 1, 100], ["gearLv", "장비 강화", 0, 99], ["gearQ", "장비 등급", 1, 5, "1 초보 · 2 숙련 · 3 정예 · 4 영웅 · 5 전설"], ["gearStar", "장비 별", 0, 9, "옵션 레벨"],
-  ["soulLv", "영자 레벨", 1, 99], ["soulStar", "영자 성급 강화", 0, 4], ["totem", "하우징 토템", 0, 15, "12속성 전부 같은 레벨로"],
+  ["kiboSS", "키보 원천맥", 1, 6, `현 버전 최대 ${KIBO_SS_DEFAULT}`], ["kiboLv", "키보 레벨", 1, 100, `현 버전 최대 ${KIBO_LV_DEFAULT}`],
+  ["gearLv", "장비 강화", 0, 15, "장비마다 최대가 달라 넘으면 그 장비 최대로"], ["gearQ", "장비 등급", 1, 5, "1 초보 · 2 숙련 · 3 정예 · 4 영웅 · 5 전설"],
+  ["gearStar", "장비 별", 0, 6, "옵션 레벨 · 장비마다 최대가 달라 넘으면 그 장비 최대로"],
+  ["soulLv", "영자 레벨", 1, 100], ["soulStar", "영자 성급 강화", 0, 4], ["totem", "하우징 토템", 0, 15, "12속성 전부 같은 레벨로"],
 ];
+function bulkHi() {
+  const mx = (xs, d) => (xs.length ? Math.max(...xs) : d);
+  const G = Object.values(BD.growth ?? {}).filter((g) => g && typeof g === "object");
+  const gear = BD.gear?.items ?? [], souls = BD.soul?.items ?? [];
+  const hi = {
+    talent: mx(G.map((g) => g.talent?.length ?? 0), 12), grade: mx(G.map((g) => g.grades?.length ?? 0), 6),
+    favor: favorMax() || 10, kiboBond: kiboBondMax() || 10, kiboSS: KIBO_SS_MAX, kiboLv: KIBO_LV_MAX,
+    gearLv: mx(gear.map((x) => x.maxLv ?? 0), 15), gearQ: 5, gearStar: mx(gear.flatMap((x) => (x.unique ?? []).map((u) => u.star)), 6),
+    soulLv: mx(souls.map((x) => x.maxLv ?? 0), 100), soulStar: mx(souls.map((x) => soulStarMax(x)), 4), totem: TOTEM_MAX,
+  };
+  return Object.fromEntries(BULK_FIELDS.map(([k, , , d]) => [k, hi[k] || d]));
+}
 function bulkApplyOne(vals) {
   const clampN = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
   for (const id of state.party) {
@@ -2089,7 +2104,7 @@ function bulkApplyOne(vals) {
         const it = BD.gear?.items?.find((x) => x.id === pick.id), p = { ...pick };
         const lv = num("gearLv"), st = num("gearStar");
         if (lv === "max") delete p.lv; else if (lv != null) p.lv = clampN(lv, 0, it?.maxLv ?? lv);
-        if (st === "max") delete p.star; else if (st != null) p.star = st;
+        if (st === "max") delete p.star; else if (st != null) p.star = clampN(st, 0, Math.max(0, ...(it?.unique ?? []).map((u) => u.star)));
         const gq = num("gearQ");
         if (gq === "max") delete p.q; else if (gq != null) p.q = clampN(gq, 1, 5);
         return [slot, p];
@@ -2124,6 +2139,7 @@ const presetSummary = (vals) => BULK_FIELDS.filter(([k]) => vals[k] != null).map
 function openBulk() {
   $("#bulk-dlg")?.remove();
   const inputs = {};
+  const HI = bulkHi();
   const readInputs = () => Object.fromEntries(Object.entries(inputs).map(([k, i]) => [k, i.value === "" ? null : Math.round(Number(i.value))]));
   const presetBox = el("div", { class: "picks" }), nameIn = el("input", { type: "text", placeholder: "프리셋 이름", maxlength: 20, class: "num-in preset-name" });
   const drawPresets = () => {
@@ -2157,8 +2173,8 @@ function openBulk() {
       el("h4", {}, "내 프리셋 (누르면 바로 적용 · ✕ 지우기)"),
       presetBox,
       el("h4", {}, "임의 조정 (숫자 입력 · 빈 칸은 그대로 · 캐릭터마다 최대를 넘으면 최대로)"),
-      el("div", { class: "picks bulk-grid" }, BULK_FIELDS.map(([k, label, lo, hi, tip]) => el("label", { class: "pick", title: tip ?? "" }, el("span", {}, label),
-        inputs[k] = el("input", { type: "number", min: lo, max: hi, step: 1, placeholder: `${lo}~${hi}`, class: "num-in" })))),
+      el("div", { class: "picks bulk-grid" }, BULK_FIELDS.map(([k, label, lo, , tip]) => el("label", { class: "pick", title: tip ?? "" }, el("span", {}, label),
+        inputs[k] = el("input", { type: "number", min: lo, max: HI[k], step: 1, placeholder: `${lo}~${HI[k]}`, class: "num-in" })))),
       el("div", { class: "picks" }, el("button", { class: "stat-btn", onclick: () => {
         const vals = readInputs();
         if (Object.values(vals).every((v) => v == null)) { done("바꿀 숫자를 하나 이상 넣으세요."); return; }
@@ -2378,10 +2394,10 @@ function renderAll() {
 async function main() {
   globalThis.azurDebug = { evaluate: () => evaluateRaw(), textBuffDefs, fxParse, descFor, byId: (id) => byId.get(id), all: () => [...byId.values()] }; // 시험용(헤드리스 확인)
   // 미출시 캐릭터는 공개본에 안 넣는다(12-09 사용자: 정식 버전 아니면 책잡힐 위험). 따로 둔 것: data/unreleased/
-  CHARS = applyCasts(applySkillFix(await (await fetch("data/characters.json?v=efd7fe4ca8")).json())); // 스킬 보정(web/skillfix.js) + 한 번 시전 묶음(web/casts.js)
+  CHARS = applyCasts(applySkillFix(await (await fetch("data/characters.json?v=0bde868d49")).json())); // 스킬 보정(web/skillfix.js) + 한 번 시전 묶음(web/casts.js)
   byId = new Map(CHARS.map((c) => [c.id, c]));
   try {
-    const r = await fetch("data/kibo.json?v=efd7fe4ca8");
+    const r = await fetch("data/kibo.json?v=0bde868d49");
     if (r.ok) KIBOS = await r.json();
   } catch { /* 키보 데이터 아직 없음 */ }
   kiboById = new Map(KIBOS.map((k) => [k.id, k]));
