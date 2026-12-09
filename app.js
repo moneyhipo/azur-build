@@ -1378,7 +1378,7 @@ function renderEnemy() {
         el("label", { class: "pick opt", title: "적이 캐릭터·키보보다 레벨이 1~110 높으면 피해 × 0.96^(레벨 차)" },
           el("input", { type: "checkbox", checked: en.press ? "" : null, onchange: (e) => set({ press: e.target.checked }) }), " 레벨 압제"),
         el("label", { class: "pick opt", title: "공식 문서(optimizer formulas-spec 4.1의 8번)는 아군 키보 → 몬스터에도 레벨 압제가 걸린다고 적었지만 게임에서 확인하지 못했습니다.\n키보는 키보 레벨로 계산해서, Lv.70 키보가 Lv.100 적을 치면 × 0.96^30 ≈ 0.29." },
-          el("input", { type: "checkbox", checked: en.pressKibo ? "" : null, disabled: en.press ? null : "", onchange: (e) => set({ pressKibo: e.target.checked }) }), " 키보에도")),
+          el("input", { type: "checkbox", checked: en.pressKibo ? "" : null, disabled: en.press ? null : "", onchange: (e) => set({ pressKibo: e.target.checked }) }), " 아군 키보에도 레벨 압제 적용")),
       el("div", { class: "base-note", title: `${ENEMY_REF}\n\n방어 칸 = (500 + 5 × 공격하는 쪽 레벨) / (그 값 + 적 방어력 × (1 − 방어 % 관통))\n적 방어력 = (500 + 5 × 적 레벨) × 방어 계수 × (1 − 방어력 감소)\n속성 칸 = 1 + 속성 피해 증폭 − 속성 저항\n상성 = 적 속성마다 유리 +25% / 불리 −25%\n출처: optimizer formulas-spec 4.1·6.3·7.1` },
         `적 방어력 ${int(def)} · 캐릭터(Lv.${lv}) 방어 칸 ×${(a / (a + def)).toFixed(3)}`,
         en.press && d >= 1 ? ` · 레벨 압제 ×${(0.96 ** d).toFixed(3)}` : "",
