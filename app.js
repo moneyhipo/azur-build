@@ -767,6 +767,17 @@ function moveStep(from, to) {
   state.steps.splice(to > a ? Math.min(t0 + stepSpan(t0)[1], state.steps.length) : t0, 0, ...block);
 }
 
+// 앞에 딸려 나가는 행동(사용자 12-09, 파란타): 추가 공격은 일반 공격 뒤 타이밍 입력으로 나가므로
+// 추가 공격(1~3단계)마다 일반 공격 1타가 앞에 짝으로 같이 들어간다(사용자: 일반 공격에 추가 피해가 붙는 형식). 키 = "슬롯:칸" → 앞 행동 칸
+const LEAD = { 111001: { "1:1": "1:0", "1:2": "1:0", "1:3": "1:0" } };
+function pushWithLead(st) {
+  const lead = LEAD[st.c]?.[`${st.slot}:${st.param}`];
+  if (!lead) return pushAction(st);
+  const [slot, param] = lead.split(":").map(Number);
+  const pair = `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
+  pushAction({ p: st.p, c: st.c, slot, param, pair });
+  state.steps.push({ ...st, pair });
+}
 function pushAction(st) {
   const last = [...state.steps].reverse().find((x) => x.kibo == null && !x.mark);
   const prev = last ?? (state.party[0] != null ? { p: 0, c: state.party[0] } : null);
@@ -902,10 +913,10 @@ ${descFor(s, k)}`
         : g ? `한 번 시전에 같이 나가는 피해: ${g.ks.map((j) => `${s.param_ko?.[j] ?? paramName(s.params[j])} ${pct(row?.[j] ?? 0)}`).join(" + ")}
 
 ${descFor(s, k)}`
-        : descFor(s, k),
+        : (LEAD[ch.id]?.[`${s.slot}:${k}`] ? "누르면 앞에 일반 공격 1타가 짝으로 같이 들어갑니다(지우기·옮기기도 같이).\n\n" : "") + descFor(s, k),
       onclick: () => {
         if (s.slot === 2 && k === starlinkK(ch) && kiboById.get(state.kibo[ch.id])?.skills?.some((x) => x.slot === "combo")) pushStarlink(i, ch); // 키보 합격기와 같이
-        else pushAction({ p: i, c: ch.id, slot: s.slot, param: k });
+        else pushWithLead({ p: i, c: ch.id, slot: s.slot, param: k });
         save();
         renderFlow();
         renderResult();
