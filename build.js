@@ -27,7 +27,7 @@ export const STAT = {
   skillCdr: { name: "액티브 스킬 쿨타임 감소", pct: true },
   dmgRed: { name: "받는 피해 감소", pct: true }, brkEff: { name: "아머 파괴 효율", pct: true },
   overDmg: { name: "초월 피해 증가", pct: true }, ampAll: { name: "모든 속성 피해 증폭", pct: true },
-  taken: { name: "적이 받는 피해 증가", pct: true },
+  taken: { name: "적이 받는 피해 증가", pct: true }, defDown: { name: "적 방어력 감소", pct: true },
 };
 const KIND_NAME = { normal: "일반 공격", heavy: "강공", battle: "액티브 스킬", ultimate: "궁극 스킬", link: "패시브 스킬", chase: "추가 공격" };
 const EL_KO = { 火: "불", 水: "물", 风: "바람", 地: "땅", 雷: "번개", 冰: "얼음", 光: "빛", 暗: "어둠", 木: "나무", 无: "무" };

@@ -425,6 +425,11 @@ footer.credit a { color: inherit; }
 .buff-chip.kibo { background: #ede9fe; color: #6d28d9; }
 .buff-chip.mark { background: #ffedd5; color: #c2410c; }
 .buff-chip.end { background: var(--soft); color: var(--muted); text-decoration: line-through; }
+.buff-on { margin-top: 3px; max-width: 130px; font-size: 10px; line-height: 1.35; text-align: left; cursor: help; }
+.buff-on-row { word-break: keep-all; overflow-wrap: anywhere; color: #2563eb; }
+.buff-on-row::before { content: "+ "; font-weight: 700; }
+.buff-on-row.kibo { color: #7c3aed; }
+.buff-on-row.mark { color: #c2410c; }
 :root[data-theme="dark"] .buff-chip { background: #1e3a5f; color: #93c5fd; }
 :root[data-theme="dark"] .buff-chip.kibo { background: #3b2a5c; color: #c4b5fd; }
 :root[data-theme="dark"] .buff-chip.mark { background: #4a2a12; color: #fdba74; }

@@ -67,6 +67,9 @@ export const GRADE_BUFFS = {
   108005: [ // 카타루: 실드는 늘 있다고 봄
     { grade: 1, id: "g1", label: "조율 1: 실드 중 아머 파괴 효율 +10%", to: "self", always: true, stats: [P("brkEff", 0.1)] },
     { grade: 2, id: "g2", label: "조율 2: 실드 중 메인 캐릭터 피해 +10%", to: "party", always: true, stats: [P("dmg", 0.1)] },
+    // 조율 6(사용자 12-10 확인 요청): 액티브 「엄호 돌진」 적이 받는 피해 10% → 20%, 퇴장 「불굴자」 방어력 20% → 기본 방어력 40%
+    { grade: 6, patch: "katarun-taken", set: { stats: [{ stat: "taken", v: 0.2 }] } },
+    { grade: 6, patch: "katarun-atk", set: { stats: [{ stat: "atk", scale: 0.4, of: "base:def" }] } },
   ],
   109002: [ // 샬레
     { grade: 2, id: "g2", label: "조율 2: 강공 2형 배율 +15%", to: "self", always: true, stats: [P("kmult:heavy", 0.15)] },

@@ -3,13 +3,13 @@ import { kindIcon, kiboArt } from "./art.js?v=c12c859a85";
 import { MARK_RULES, MARK_EFFECTS } from "./marks.js?v=03ef58feaa";
 import { applySkillFix } from "./skillfix.js?v=3da2578f33";
 import { SKILL_BUFFS } from "./skillbuffs.js?v=65410140f3";
-import { GRADE_BUFFS } from "./gradebuffs.js?v=1e18ba23fb";
+import { GRADE_BUFFS } from "./gradebuffs.js?v=25faaa3823";
 import { applyCasts, castOf } from "./casts.js?v=6ef8782133";
 import { DATA as BD, loadBuildData, charStats, finalStats, stepDamage, overDamage, MARK_MAX, resolveBuild, statName, isPct,
   talentSkillUp, SKILL_UP_SLOT, soulStar, soulStarMax, soulSkillText, kiboBondLv, kiboBondMax,
   kiboSS, KIBO_SS_MAX, KIBO_SS_DEFAULT, kiboBuffText, kiboBuffHits, fromAttrId, kiboUseStats, kiboFinal, finalWith, breakDamage, overAfter, kiboDnaSlots, fxParse,
   kiboLv, KIBO_LV_MAX, KIBO_POT, KIBO_POT_CRIT, KIBO_POT_GRADE, kiboPotLv, favorLv, favorMax, TOTEM_MAX, totemLv, accountLines, KIBO_LV_DEFAULT,
-  ENEMY_DEFAULT, ENEMY_REF, ENEMY_ELS, enemyDefOf, lvBase, gearQLabel, gearQ } from "./build.js?v=180e53bc3f";
+  ENEMY_DEFAULT, ENEMY_REF, ENEMY_ELS, enemyDefOf, lvBase, gearQLabel, gearQ } from "./build.js?v=56d7f08a66";
 
 const STORE_KEY = "azur-build-v1";
 const COMBAT_KINDS = ["normal", "battle", "link", "ultimate"];
@@ -493,8 +493,9 @@ function markBuffTip(b, stacks) {
   return [b.label, `효과: ${b.kind === "taken" ? `적이 받는 ${to}` : to} +${pct(b.pct * (b.stack ? stacks : 1))}`,
     b.stack ? `중첩: ${stacks} / ${b.stack}` : "", b.needBreak ? "조건: 적 아머 파괴 중" : "", "지속: 흐름표 끝까지"].filter(Boolean).join("\n");
 }
-// 스킬 버프 한 줄의 값: of(주인 최종 스탯 비례) | s·k(스킬 레벨 값) | v
-const sbVal = (x, owner) => (x.of ? (statsOf(byId.get(owner)).f?.[x.of] ?? 0) * (x.scale ?? 1)
+// 스킬 버프 한 줄의 값: of(주인 최종 스탯 비례, "base:def"면 기본 풀 — 흰 숫자) | s·k(스킬 레벨 값) | v
+const ofStat = (owner, of) => (of.startsWith("base:") ? statsOf(byId.get(owner)).cs?.base?.[of.slice(5)] : statsOf(byId.get(owner)).f?.[of]) ?? 0;
+const sbVal = (x, owner) => (x.of ? ofStat(owner, x.of) * (x.scale ?? 1)
   : x.s != null ? levelValue(owner, x.s, x.k) * (x.scale ?? 1) : x.v);
 
 function skillBuffStats(list, target, broken = state.broken) {
@@ -1235,6 +1236,7 @@ function renderFlow() {
   const evAll = evaluate().all.filter((r) => !r.over);
   const brkOf = new Map(evAll.map((r) => [r.i, r.brk])); // 단계별 강인도 피해
   const brkOk = new Map(evAll.map((r) => [r.i, r.brkOk]));
+  const ledger = { prev: new Map(), byChar: new Map() }; // 버프 장부(칸에 새로 들어간 버프만 적기)
   state.steps.forEach((st, idx) => {
     if (st.mark) {
       if (idx > 0) root.append(el("div", { class: "arrow" }, "→"));
@@ -1264,6 +1266,25 @@ function renderFlow() {
     const sx = v.kibo ? [] : skillBuffStats(marks[idx].skillBuffs, v.ch);
     const fmtX = (x) => `${buffName(x.from)} ${statName(x.stat)} +${isPct(x.stat) ? pct(x.v) : int(x.v)}`;
     const kxTip = (kx.length ? `\n\n[키보 특기 버프] ${kx.map(fmtX).join(" / ")}` : "") + (sx.length ? `\n\n[스킬 버프] ${sx.map(fmtX).join(" / ")}` : "");
+    // 이 단계에 들어간 버프(버프 이름마다 한 줄, 스탯은 묶어서)
+    const allRows = [];
+    for (const [cls, xs] of [["kibo", kx], ["skill", sx]]) {
+      const by = new Map();
+      for (const x of xs) {
+        const k = buffName(x.from);
+        by.set(k, [...(by.get(k) ?? []), `${statName(x.stat)} +${isPct(x.stat) ? pct(x.v) : int(x.v)}`]);
+      }
+      for (const [k, ys] of by) allRows.push({ cls, key: `${cls}:${k}`, text: `${k} ${ys.join(", ")}` });
+    }
+    for (const t of marks[idx].applied ?? []) allRows.push({ cls: "mark", key: `mark:${t}`, text: buffName(t) });
+    // 칸에는 장부처럼 "처음 들어간 때"만 적는다(사용자 12-10): 바로 앞 칸이나 같은 캐릭터의 앞 칸에
+    // 같은 내용으로 이미 들어가 있었으면 생략, 수치가 바뀌면(중첩 등) 다시 적는다. 전체 목록은 마우스를 올리면.
+    const charPrev = ledger.byChar.get(st.c) ?? new Map();
+    const onRows = v.kibo ? [] : allRows.filter((r) => ledger.prev.get(r.key) !== r.text && charPrev.get(r.key) !== r.text);
+    if (!v.kibo) {
+      ledger.prev = new Map(allRows.map((r) => [r.key, r.text]));
+      ledger.byChar.set(st.c, ledger.prev);
+    }
     const h = hits[idx];
     const label0 = h?.stage ? `${actName(v.skill, st.param)} ${h.n}단계` : h?.shot ? `${actName(v.skill, st.param)} ${h.n}발` : h?.n ? `${actName(v.skill, st.param)} ${h.n}타` : h?.after ? `${actName(v.skill, st.param)} (${h.after}타 뒤)` : actName(v.skill, st.param);
     const label = st.auto ? [label0, el("span", { class: "auto", title: st.auto === "entry" ? "교체 등장 때 저절로 발동" : "퇴장 때 저절로 발동" },
@@ -1299,6 +1320,8 @@ function renderFlow() {
       marks[idx].granted.length ? el("div", { class: "buff-chips" }, marks[idx].granted.map((g) =>
         el("span", { class: `buff-chip ${g.kind}`, title: g.tip, onclick: (e) => e.stopPropagation() },
           `${g.kind === "end" ? "✕ " : "▲ "}${buffName(g.label).slice(0, 12)}${g.stacks ? ` ${g.stacks}` : ""}`))) : "",
+      onRows.length ? el("div", { class: "buff-on", title: `이 칸부터 들어간 버프\n${onRows.map((r) => r.text).join("\n")}\n\n이 칸에 적용 중인 버프 전부\n${allRows.map((r) => r.text).join("\n")}` },
+        onRows.map((r) => el("div", { class: `buff-on-row ${r.cls}` }, r.text))) : "",
       st.ks === "combo" ? el("div", { class: "brk", title: "합격기 자체 강인도 피해는 계수 10% × 키보 강인성 파괴치(위 숫자). 계산에는 이 값만 넣었습니다.\n단, 적 아머가 위험선(엘리트 25%, 보스 27.5% 또는 25%) 아래로 내려간 뒤 10초 안에 쓰면 남은 아머를 전부 없앱니다(커뮤니티 공식 문서 optimizer formulas-spec 5.3). 그 경우 흐름표에 「⚡ 아머 파괴 지점」 칸을 직접 넣으세요." },
         `강인도 ${int(brkOf.get(idx) ?? 0)}`, el("div", { class: "brk-note" }, "※ 아머 25% 이하일 때만 전부 파괴"))
       : brkOf.get(idx) > 0 ? el("div", { class: "brk", title: "강인도(아머) 피해 = 행동 계수 × 강인성 파괴치 × (1 + 아머 파괴 효율)" },
@@ -1875,7 +1898,11 @@ function soulCard(so, pick, ch) {
 // 그림: web/img/hero|kibo|soul|gear/<id>.png (tools/build_item_img.py 등). 없으면 글자 한 자/빈 칸.
 const ICON_DIR = { char: "hero", kibo: "kibo", soul: "soul", gear: "gear", set: "gear" };
 // 세트 그림 = 그 세트 상의(없으면 아무 부위) 그림
-const setIcon = (s) => { const xs = BD.gear?.items?.filter((x) => x.set === s.id) ?? []; return (xs.find((x) => x.slot === "top") ?? xs[0])?.id; };
+// 세트 그림 = 가장 높은 등급(5성) 상의. 한 세트에 4성·5성이 섞여 있어 앞의 4성이 뽑히던 것(사용자 12-10)
+const setIcon = (s) => {
+  const xs = (BD.gear?.items?.filter((x) => x.set === s.id) ?? []).sort((a, b) => (b.rarity ?? 0) - (a.rarity ?? 0));
+  return (xs.find((x) => x.slot === "top") ?? xs[0])?.id;
+};
 const itemName = (kind, it) => (kind === "kibo" ? kiboLabel(it) : it.name);
 const itemIcon = (kind, it) => el("span", { class: `item-icon${kind === "char" ? " hero" : ""}`, style: kind === "char" && it ? `--el:${elColor(it)}` : "" },
   it && kind === "char" ? el("span", { class: "item-letter" }, it.name.slice(0, 1)) : "",
