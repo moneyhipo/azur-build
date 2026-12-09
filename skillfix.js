@@ -20,7 +20,7 @@ export const SKILL_FIX = {
   ],
 };
 
-import { AUDIT_FIX } from "./skillfix_audit.js"; // 스킬 재검토(12-09, tools/build_skill_buffs.py)
+import { AUDIT_FIX } from "./skillfix_audit.js?v=efd7fe4ca8"; // 스킬 재검토(12-09, tools/build_skill_buffs.py)
 
 const PER_PARAM = ["params", "param_ko", "param_types", "param_element", "param_base"];
 

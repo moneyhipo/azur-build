@@ -1,15 +1,15 @@
-import { KIND, ELEMENT_COLOR, ELEMENT, ROLE, KIBO_STAGE, KIBO_TAG, paramName, elements } from "./terms.js";
-import { kindIcon, kiboArt } from "./art.js";
-import { MARK_RULES, MARK_EFFECTS } from "./marks.js";
-import { applySkillFix } from "./skillfix.js";
-import { SKILL_BUFFS } from "./skillbuffs.js";
-import { GRADE_BUFFS } from "./gradebuffs.js";
-import { applyCasts, castOf } from "./casts.js";
+import { KIND, ELEMENT_COLOR, ELEMENT, ROLE, KIBO_STAGE, KIBO_TAG, paramName, elements } from "./terms.js?v=efd7fe4ca8";
+import { kindIcon, kiboArt } from "./art.js?v=efd7fe4ca8";
+import { MARK_RULES, MARK_EFFECTS } from "./marks.js?v=efd7fe4ca8";
+import { applySkillFix } from "./skillfix.js?v=efd7fe4ca8";
+import { SKILL_BUFFS } from "./skillbuffs.js?v=efd7fe4ca8";
+import { GRADE_BUFFS } from "./gradebuffs.js?v=efd7fe4ca8";
+import { applyCasts, castOf } from "./casts.js?v=efd7fe4ca8";
 import { DATA as BD, loadBuildData, charStats, finalStats, stepDamage, overDamage, MARK_MAX, resolveBuild, statName, isPct,
   talentSkillUp, SKILL_UP_SLOT, soulStar, soulStarMax, soulSkillText, kiboBondLv, kiboBondMax,
   kiboSS, KIBO_SS_MAX, KIBO_SS_DEFAULT, kiboBuffText, kiboBuffHits, fromAttrId, kiboUseStats, kiboFinal, finalWith, breakDamage, overAfter, kiboDnaSlots, fxParse,
   kiboLv, KIBO_LV_MAX, KIBO_POT, KIBO_POT_CRIT, KIBO_POT_GRADE, kiboPotLv, favorLv, favorMax, TOTEM_MAX, totemLv, accountLines, KIBO_LV_DEFAULT,
-  ENEMY_DEFAULT, ENEMY_REF, ENEMY_ELS, enemyDefOf, lvBase, gearQLabel, gearQ } from "./build.js";
+  ENEMY_DEFAULT, ENEMY_REF, ENEMY_ELS, enemyDefOf, lvBase, gearQLabel, gearQ } from "./build.js?v=efd7fe4ca8";
 
 const STORE_KEY = "azur-build-v1";
 const COMBAT_KINDS = ["normal", "battle", "link", "ultimate"];
@@ -2378,10 +2378,10 @@ function renderAll() {
 async function main() {
   globalThis.azurDebug = { evaluate: () => evaluateRaw(), textBuffDefs, fxParse, descFor, byId: (id) => byId.get(id), all: () => [...byId.values()] }; // 시험용(헤드리스 확인)
   // 미출시 캐릭터는 공개본에 안 넣는다(12-09 사용자: 정식 버전 아니면 책잡힐 위험). 따로 둔 것: data/unreleased/
-  CHARS = applyCasts(applySkillFix(await (await fetch("data/characters.json")).json())); // 스킬 보정(web/skillfix.js) + 한 번 시전 묶음(web/casts.js)
+  CHARS = applyCasts(applySkillFix(await (await fetch("data/characters.json?v=efd7fe4ca8")).json())); // 스킬 보정(web/skillfix.js) + 한 번 시전 묶음(web/casts.js)
   byId = new Map(CHARS.map((c) => [c.id, c]));
   try {
-    const r = await fetch("data/kibo.json");
+    const r = await fetch("data/kibo.json?v=efd7fe4ca8");
     if (r.ok) KIBOS = await r.json();
   } catch { /* 키보 데이터 아직 없음 */ }
   kiboById = new Map(KIBOS.map((k) => [k.id, k]));
