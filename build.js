@@ -27,7 +27,7 @@ export const STAT = {
   skillCdr: { name: "액티브 스킬 쿨타임 감소", pct: true },
   dmgRed: { name: "받는 피해 감소", pct: true }, brkEff: { name: "아머 파괴 효율", pct: true },
   overDmg: { name: "초월 피해 증가", pct: true }, ampAll: { name: "모든 속성 피해 증폭", pct: true },
-  taken: { name: "적이 받는 피해 증가", pct: true }, defDown: { name: "적 방어력 감소", pct: true },
+  taken: { name: "적이 받는 피해 증가", pct: true }, takenAll: { name: "적이 받는 모든 속성 피해 증가", pct: true }, defDown: { name: "적 방어력 감소", pct: true },
 };
 const KIND_NAME = { normal: "일반 공격", heavy: "강공", battle: "액티브 스킬", ultimate: "궁극 스킬", link: "패시브 스킬", chase: "추가 공격" };
 const EL_KO = { 火: "불", 水: "물", 风: "바람", 地: "땅", 雷: "번개", 冰: "얼음", 光: "빛", 暗: "어둠", 木: "나무", 无: "무" };
@@ -75,7 +75,7 @@ export const DATA = { growth: null, gear: null, soul: null, kiboBond: null, kibo
 
 export async function loadBuildData(fetchJson) {
   for (const [k, file] of [["growth", "growth.json"], ["gear", "gear.json"], ["soul", "soul.json"], ["kiboBond", "kibo_bond.json"], ["kiboFx", "kibo_fx.json"], ["brk", "break.json"], ["kiboDna", "kibo_dna.json"], ["account", "account.json"]]) {
-    try { DATA[k] = await fetchJson(`data/${file}?v=5e774e1487`); } catch { DATA[k] = null; }
+    try { DATA[k] = await fetchJson(`data/${file}?v=23d06f490b`); } catch { DATA[k] = null; }
   }
   return DATA;
 }
@@ -143,12 +143,12 @@ export const KIBO_SS_MAX = 6, KIBO_SS_DEFAULT = 5;
 export const kiboSS = (b = {}) => (Number.isInteger(b?.kiboSS) && b.kiboSS >= 1 && b.kiboSS <= KIBO_SS_MAX ? b.kiboSS : KIBO_SS_DEFAULT);
 // 키보 레벨(지금 게임 최대 70)과 잠재력: 능력치마다 1~9단계, 배율 80·90·100·110·120·130·140·150·165%,
 // 치명타율은 더하기 0·0.5·1·2·4·8·12·14·18.2%(apc kibo_potentials). 게임 화면 등급 D=3·C=4·B=5·A=6·S=7단계
-// (사파호른 Lv.59 상세 능력치 흰 숫자 6개로 확인, 12-09). 8·9단계 글자는 모름
+// (사파호른 Lv.59 상세 능력치 흰 숫자 6개로 확인, 12-09). 8·9단계 = SS·SSS(아카 표 대조 12-10), 1·2단계 글자는 모름
 export const KIBO_LV_MAX = 100, KIBO_LV_DEFAULT = 70;
 export const kiboLv = (b = {}) => (Number.isInteger(b?.kiboLv) && b.kiboLv >= 1 && b.kiboLv <= KIBO_LV_MAX ? b.kiboLv : KIBO_LV_DEFAULT);
 export const KIBO_POT = [0.8, 0.9, 1.0, 1.1, 1.2, 1.3, 1.4, 1.5, 1.65];
 export const KIBO_POT_CRIT = [0, 0.005, 0.01, 0.02, 0.04, 0.08, 0.12, 0.14, 0.182];
-export const KIBO_POT_GRADE = ["1", "2", "D", "C", "B", "A", "S", "8", "9"];
+export const KIBO_POT_GRADE = ["1", "2", "D", "C", "B", "A", "S", "SS", "SSS"]; // SSS = 9단계: 아카 「키보 종족별 기본 능력치 도감」(Lv.70 올 SSS) 표와 ×1.65·치명 +18.2% 정확히 맞음(12-10)
 const potLv = (b, k) => { const x = b?.kiboPot?.[k]; return Number.isInteger(x) && x >= 1 && x <= 9 ? x : 3; };
 export const kiboPotLv = potLv;
 // 흰 숫자(레벨 기본값 × 잠재력) — 게임 키보 "상세 능력치"의 흰 부분
@@ -333,7 +333,7 @@ const WHO_KO = { all: "아군 전체", partner: "파트너(장착 캐릭터)", e
 const KIBO_PER_KO = { atk: "공격력", def: "방어력", hp: "최대 HP", over: "초월 강도", crit: "치명타율" };
 export function kiboBuffValue(bf, ks) {
   let v = bf.v;
-  if (bf.per) v = Math.min(bf.per.cap, v + Math.floor((ks?.[bf.per.stat] ?? 0) / bf.per.n + 1e-9) * bf.per.v);
+  if (bf.per) v = Math.min(bf.per.cap, v + Math.floor(((bf.per.base ? ks?.base : ks)?.[bf.per.stat] ?? 0) / bf.per.n + 1e-9) * bf.per.v);
   return v * (bf.stacks ?? 1);
 }
 // 이 버프가 이 캐릭터에게 걸리나: 속성 조건(X 속성 아군)이 맞아야 한다
@@ -346,7 +346,7 @@ export function kiboBuffText(bf, ks) {
     : bf.stat === "taken" ? "받는 피해" : statName(bf.stat);
   const p = (x) => `${Math.round(x * 1000) / 10}%`;
   let t = `${who} ${name} +${p(bf.v)}`;
-  if (bf.per) t += ` (키보 ${KIBO_PER_KO[bf.per.stat]} ${bf.per.stat === "crit" ? p(bf.per.n) : bf.per.n}당 +${p(bf.per.v)}, 최대 ${p(bf.per.cap)})`;
+  if (bf.per) t += ` (키보 ${bf.per.base ? "기본 " : ""}${KIBO_PER_KO[bf.per.stat]} ${bf.per.stat === "crit" ? p(bf.per.n) : bf.per.n}당 +${p(bf.per.v)}, 최대 ${p(bf.per.cap)})`;
   if (bf.stacks > 1) t += `, 최대 ${bf.stacks}중첩`;
   if (bf.per || bf.stacks > 1) t += ` → ${p(kiboBuffValue(bf, ks))}`;
   return t;
@@ -382,6 +382,9 @@ function kiboToCarrier(ch, build, kibo, D, out, add) {
   if (ks) {
     ks.est = est;
     ks.white = w;
+    // 기본 스탯(1단계 = 레벨 × 잠재력 + 원천맥, 문서 2.2) — 특기 "본 키보의 기본 초월 강도 100pt당"(基础超限强度)이 이 값을 본다
+    ks.base = { atk: w.atk + (ss.atk ?? 0), def: w.def + (ss.def ?? 0), hp: w.hp + (ss.hp ?? 0), over: w.over + (ss.over ?? 0),
+      crit: w.crit + (ss.crit ?? 0), brk: w.brk + (ss.brk ?? 0) };
     ks.manual = Object.keys(ov).filter((k) => Number.isFinite(ov[k]));
     // 키보 화면에 없는 값(치명타 피해·속성 피해 등)은 입력과 상관없이 인자에서
     ks.extra = { critDmg: sv("critDmg"), pen: sv("pen"), dmg: sv("dmg"), ampAll: sv("ampAll"), overCrit: sv("overCrit") + (ss.overCrit ?? 0),
@@ -389,8 +392,10 @@ function kiboToCarrier(ch, build, kibo, D, out, add) {
   }
   const name = kibo.name_ko ?? kf.name_ko ?? kibo.name_zh ?? kibo.name ?? kibo.id;
   // onUse: 특기를 쓰면 붙는 버프(특기 버프 + 특기로 켜지는 특성). 흐름표에서 특기 단계 다음부터, 쓴 횟수만큼 중첩
-  out.kibo = { id: kibo.id, owner: ch.id, name, stage, ks, inherit: inh, traits: [], special: null, onUse: [] };
+  // party: 늘 붙는 "아군 전체·속성 아군·적" 효과 — 흐름표에서 파티의 다른 캐릭터에게도(kiboPartyStats, 12-10)
+  out.kibo = { id: kibo.id, owner: ch.id, name, stage, ks, inherit: inh, traits: [], special: null, onUse: [], party: [] };
   const put = (from, bfs, always) => {
+    if (always) for (const bf of bfs) if (bf.who === "all" || bf.who === "el" || bf.who === "enemy") out.kibo.party.push({ from, bf });
     const hit = bfs.filter((bf) => kiboBuffHits(bf, ch));
     if (!hit.length) return;
     const got = hit.flatMap((bf) => buffKeys(bf).map((stat) => ({ stat, v: kiboBuffValue(bf, ks), stacks: bf.stacks ?? 1 })));
@@ -425,6 +430,13 @@ export function kiboUseStats(kibo, n, target) {
     .flatMap(({ bf, from }) => buffKeys(bf).map((stat) => ({
       stat, from, v: kiboBuffValue({ ...bf, stacks: 1 }, kibo.ks) * Math.min(n, bf.stacks ?? 1) })));
 }
+// 흐름표: 다른 캐릭터의 키보가 늘 주는 파티 효과(특성·인자 "아군 전체"·"X 속성 아군"·적 디버프). 주인은 이미 스탯에 들어 있어 뺌.
+// 아카 12-09(소흑소백·흑백무안): 다른 키보의 같은 버프는 따로 들어가 중첩 → 키보마다 더함
+export function kiboPartyStats(kibo, target) {
+  if (!kibo?.party?.length || target.id === kibo.owner) return [];
+  return kibo.party.filter(({ bf }) => kiboBuffHits(bf, target))
+    .flatMap(({ bf, from }) => buffKeys(bf).map((stat) => ({ stat, from, v: kiboBuffValue(bf, kibo.ks) })));
+}
 // 강인도(架势) 피해: 행동 계수 × 강인성 파괴치 × (1 + 아머 파괴 효율). 적 쪽 배율(받는 효율·레벨 차)은 1로 본다.
 // 『蓝原数据机制导论』 §5.1(optimizer formulas-spec). coef = break.json 값(이 행동 전체, 일반공격 콤보는 1타 몫)
 export const breakDamage = (coef, f) => (coef && f ? coef * (f.brk ?? 0) * (1 + (f.brkEff ?? 0)) : 0);
@@ -434,7 +446,7 @@ export function kiboFinal(ks) {
   if (!ks) return null;
   const x = ks.extra ?? {};
   return { atk: ks.atk, def: ks.def, hp: ks.hp, over: ks.over, crit: ks.crit, critDmg: 1.5 + (x.critDmg ?? 0), dmg: x.dmg ?? 0,
-    pen: x.pen ?? 0, overCrit: x.overCrit ?? 0, overDmg: 0, ampAll: x.ampAll ?? 0, taken: 0, amp: { ...(x.amp ?? {}) },
+    pen: x.pen ?? 0, overCrit: x.overCrit ?? 0, overDmg: 0, ampAll: x.ampAll ?? 0, taken: 0, takenAll: 0, amp: { ...(x.amp ?? {}) },
     kdmg: {}, kmult: {}, takenEl: {}, brk: ks.brk ?? 0, brkEff: 0 };
 }
 // 고른 인자(선천 1 + 일반 4칸 + 플래티넘 1). build.kiboDna = { innate, normal: [...], special }
@@ -468,6 +480,7 @@ function fxStat(ph, unit) {
   if (/키보 파트너가 주는|고정 피해|받는 치료/.test(P)) return [];
   if (/받는 .*피해$/.test(P)) {
     if (!/적/.test(P)) return [];
+    if (/모든 속성/.test(P)) return ["takenAll"];
     const e = elsIn(P);
     return e.length ? e.map((x) => `taken:${x}`) : ["taken"];
   }
@@ -539,7 +552,7 @@ export function finalStats(cs) {
     over: two("over", "overPct"),
     crit: v("crit"), critDmg: v("critDmg"), dmg: v("dmg"), pen: v("pen"), overCrit: v("overCrit"),
     brk: v("brk"), brkEff: v("brkEff"), // 강인성 파괴치·아머 파괴 효율(강인도 피해)
-    overDmg: v("overDmg"), ampAll: v("ampAll"), taken: v("taken"),
+    overDmg: v("overDmg"), ampAll: v("ampAll"), taken: v("taken"), takenAll: v("takenAll"),
     // 행동별(kdmg·kmult)·적 속성별(taken:) 값: { 종류/속성: 값 }
     kdmg: pick("kdmg:"), kmult: pick("kmult:"), takenEl: pick("taken:"),
     // 속성 피해 증폭(51~60) — 장비 "X 속성 피해"(eldmg)도 같은 번호(58 등)라 같은 칸
@@ -571,7 +584,7 @@ export function markHold(pool = {}) {
   for (const [e, n] of Object.entries(pool)) for (const [k, x] of Object.entries(MARK_HOLD[e] ?? {})) h[k] += x * Math.min(n, MARK_MAX);
   return h;
 }
-// 아머 파괴 중 공통 배율(적 기본 1.5). 「맹렬한 추격」(받는 피해 taken)은 일반 피해에만 따로 곱한다
+// 아머 파괴 중 공통 배율(적 기본 1.5). 「맹렬한 추격」(parts의 q.taken)은 일반 피해에만 따로 곱한다(초월 제외, 문서 4.1의 12)
 export const BREAK_MULT = 1.5;
 
 // 각인 보유 효과를 얹은 스탯(전투 중 단계: 공격력 × (1 + 불 각인 %))
@@ -644,7 +657,11 @@ export function overAfter(marks) {
 // ctx = { pool: 이 단계 때 각인 수, broken, kinds: 이 행동의 종류(["heavy"] 등, 조건부 효과의 강공 피해 증가 등이 붙는 곳),
 //         enemy: 적(ENEMY_DEFAULT 꼴), lv: 공격하는 쪽 레벨, defDown: 적 방어력 감소 }
 const sumOf = (obj, keys) => (keys ?? []).reduce((a, k) => a + (obj?.[k] ?? 0), 0);
-const takenOf = (f, el) => (f.taken ?? 0) + (f.takenEl?.[el] ?? 0);
+// 적이 받는 피해(아카라이브 「받는 속성 피해 << 과연 고밸류 디버프일까?」 12-09 실측, 문서 4.1의 3·4):
+//   "적이 받는 X/모든 속성 피해"는 적 속성 저항을 깎는 것이라 속성 칸(속성 피해 증폭)에 더하고,
+//   속성 없는 "적이 받는 피해"는 적 피해 감소를 깎는 것이라 일반 칸(피해 증가)에 더한다.
+//   따로 곱하는 건 아머 파괴 중 「맹렬한 추격」(속성 234, parts의 q.taken)뿐
+const takenElOf = (f, el) => (f.takenAll ?? 0) + (f.takenEl?.[el] ?? 0);
 export function stepDamage(parts, f0, ctx = {}) {
   const f = withHold(f0, markHold(ctx.pool));
   const brk = ctx.broken ? BREAK_MULT : 1;
@@ -652,9 +669,9 @@ export function stepDamage(parts, f0, ctx = {}) {
   return parts.reduce((a, q) => {
     const stat = { atk: f.atk, def: f.def, hp: f.hp }[q.base ?? "atk"] ?? f.atk;
     return a + stat * q.v * km
-      * Math.max(0, 1 + (f.amp[q.el] ?? 0) + f.ampAll - resOf(ctx))
-      * Math.max(0, 1 + (q.dmg ?? 0) + f.dmg + kd - redOf(ctx))
-      * masteryFactor(f) * critFactor(f) * (1 + (q.taken ?? 0) + takenOf(f, q.el)) * brk * enemyMult(f, q.el, ctx);
+      * Math.max(0, 1 + (f.amp[q.el] ?? 0) + f.ampAll + takenElOf(f, q.el) - resOf(ctx))
+      * Math.max(0, 1 + (q.dmg ?? 0) + f.dmg + kd + (f.taken ?? 0) - redOf(ctx))
+      * masteryFactor(f) * critFactor(f) * (1 + (q.taken ?? 0)) * brk * enemyMult(f, q.el, ctx);
   }, 0);
 }
 
@@ -667,9 +684,10 @@ export function stepDamage(parts, f0, ctx = {}) {
 export function overDamage(hits, f0, ctx = {}) {
   const f = withHold(f0, markHold(ctx.pool));
   const brk = ctx.broken ? BREAK_MULT : 1;
-  // 초월 피해 증가(overDmg)는 일반 칸에 더한다(추정). 적이 받는 피해 증가도 곱한다
-  const zone = (el, dmg, tagged = true) => Math.max(0, 1 + (f.amp[el] ?? 0) + f.ampAll - resOf(ctx)) * Math.max(0, 1 + (dmg ?? 0) + f.dmg + (tagged ? f.overDmg ?? 0 : 0) - redOf(ctx))
-    * (1 + Math.min(Math.max(f.overCrit, 0), 1)) * Math.max(1, 1 + (f.over ?? 0) / 100) * (1 + takenOf(f, el)) * brk * enemyMult(f, el, ctx);
+  // 초월 피해 증가(overDmg)는 일반 칸에 더한다(추정). 적이 받는 피해는 stepDamage와 같은 칸에 더한다(「맹렬한 추격」은 초월 제외)
+  const zone = (el, dmg, tagged = true) => Math.max(0, 1 + (f.amp[el] ?? 0) + f.ampAll + takenElOf(f, el) - resOf(ctx))
+    * Math.max(0, 1 + (dmg ?? 0) + f.dmg + (f.taken ?? 0) + (tagged ? f.overDmg ?? 0 : 0) - redOf(ctx))
+    * (1 + Math.min(Math.max(f.overCrit, 0), 1)) * Math.max(1, 1 + (f.over ?? 0) / 100) * brk * enemyMult(f, el, ctx);
   const out = { burst: 0, burn: 0, light: 0 };
   for (const h of hits) {
     out.burst += f.atk * 0.4 * h.n * zone(h.el, h.dmg);

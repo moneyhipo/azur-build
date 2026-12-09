@@ -2,14 +2,14 @@ import { KIND, ELEMENT_COLOR, ELEMENT, ROLE, KIBO_STAGE, KIBO_TAG, paramName, el
 import { kindIcon, kiboArt } from "./art.js?v=c12c859a85";
 import { MARK_RULES, MARK_EFFECTS } from "./marks.js?v=03ef58feaa";
 import { applySkillFix } from "./skillfix.js?v=3da2578f33";
-import { SKILL_BUFFS } from "./skillbuffs.js?v=65410140f3";
+import { SKILL_BUFFS } from "./skillbuffs.js?v=f4a45dca26";
 import { GRADE_BUFFS } from "./gradebuffs.js?v=25faaa3823";
 import { applyCasts, castOf } from "./casts.js?v=6ef8782133";
 import { DATA as BD, loadBuildData, charStats, finalStats, stepDamage, overDamage, MARK_MAX, resolveBuild, statName, isPct,
   talentSkillUp, SKILL_UP_SLOT, soulStar, soulStarMax, soulSkillText, kiboBondLv, kiboBondMax,
-  kiboSS, KIBO_SS_MAX, KIBO_SS_DEFAULT, kiboBuffText, kiboBuffHits, fromAttrId, kiboUseStats, kiboFinal, finalWith, breakDamage, overAfter, kiboDnaSlots, fxParse,
+  kiboSS, KIBO_SS_MAX, KIBO_SS_DEFAULT, kiboBuffText, kiboBuffHits, fromAttrId, kiboUseStats, kiboFinal, kiboPartyStats, finalWith, breakDamage, overAfter, kiboDnaSlots, fxParse,
   kiboLv, KIBO_LV_MAX, KIBO_POT, KIBO_POT_CRIT, KIBO_POT_GRADE, kiboPotLv, favorLv, favorMax, TOTEM_MAX, totemLv, accountLines, KIBO_LV_DEFAULT,
-  ENEMY_DEFAULT, ENEMY_REF, ENEMY_ELS, enemyDefOf, lvBase, gearQLabel, gearQ } from "./build.js?v=8a16644415";
+  ENEMY_DEFAULT, ENEMY_REF, ENEMY_ELS, enemyDefOf, lvBase, gearQLabel, gearQ } from "./build.js?v=b469a157e1";
 
 const STORE_KEY = "azur-build-v1";
 const COMBAT_KINDS = ["normal", "battle", "link", "ultimate"];
@@ -222,9 +222,12 @@ function resumeAfter(st) {
 }
 
 // 발마다 배율이 다른 행동(사용자 12-09 실측): 표 값은 N발 전체 합계, 발 순번마다 합계에 곱할 몫.
-// 루비 강화 일반 공격: 표 920%(1레벨) = 1~11발 각 60%(20%×3타) + 12발째 260%(마무리 40%×4 + 100%).
-// 외부 계산기 타별 표(_raw/ext_ref/optimizer_heroes.json)와 연습장 영상(12발 39타, 피해 ≈ 합계 920% 기준)이 맞음
-const SHOTS = { "103002:1:1": [...Array(11).fill(60 / 920), 260 / 920] };
+// 루비 강화 일반 공격: 표 920%(1레벨) = 1~6발 각 60%(20%×3타) + 7~11발 각 80%(20%×4타) + 12발째 160%(마무리 40%×4타).
+// 12-10 고침(커뮤니티 제보 "1~6발 3타 / 7~12발 4타 / 12발 계수 2배"): 연습장 영상(12-09 23-17-06) 콤보가 끝까지 42타
+// (= 3×6 + 4×6, 예전 "39타"는 잘못 읽음), 11발 ≈200 → 12발 ≈347로 약 2배. optimizer 타별 표 「爆发普攻终结 hit1~4」 40%도 같음
+const SHOTS = { "103002:1:1": [...Array(6).fill(60 / 920), ...Array(5).fill(80 / 920), 160 / 920] };
+// 같은 몫이 이어지는 발 묶기: [[첫 발, 끝 발, 몫], …]
+const shotRuns = (w) => w.reduce((r, x, n) => (r.length && Math.abs(r.at(-1)[2] - x) < 1e-9 ? (r.at(-1)[1] = n + 1) : r.push([n + 1, n + 1, x]), r), []);
 const shotsOf = (st) => SHOTS[`${st.c}:${st.slot}:${st.param}`] ?? null;
 
 // 일반 공격(普攻) 단계별 배율(12-09): 1레벨 %, 단계마다 [普攻 칸별 값](칸 순서 = comboOf ks). 합계는 표와 정확히 같다.
@@ -310,7 +313,8 @@ function comboHits(steps) {
 
 // ---------- 키보 스킬 ----------
 // 흐름표 단계 { p, c: 주인 캐릭터, kibo: 키보 id, ks: fixed(특기)|skill1|skill2|combo(합격기), param: 0 }
-// 레벨 = 원천맥 단계(특기 Lv). 피해 배율 = 스킬 설명에 적힌 배율의 합(타수·지속 시간은 안 셈)
+// 레벨 = 원천맥 단계(특기 Lv). 피해 배율 = 한 번 쓸 때 공격력 대비 합(tools/build_kibo_skills.py: 클라이언트 표 문장 +
+// "N次"·"至多"·"每个" 읽기 + optimizer 1타 값 대조, 모르는 타수는 data/kibo_skill_hits.json 추정, 지속 피해는 뺌)
 const KIBO_SLOT_KO = { fixed: "특기", skill1: "기술 1", skill2: "기술 2", combo: "합격기" };
 const kiboSkillLv = (ch, s) => Math.min(s.levels.length, kiboSS(state.build[ch.id]));
 const kiboSkillName = (k, s) => kTerm(s.name);
@@ -323,24 +327,30 @@ function kiboStepValue(st) {
   const name = kiboSkillName(k, s);
   const el0 = s.element ?? elements(k.element)[0];
   const skill = { kind: "kibo", name, label: `${KIBO_SLOT_KO[s.slot] ?? s.slot} 「${name}」`, params: [name], param_types: ["damage"],
-    param_element: [el0], param_base: ["kibo"], levels: [[value]], description: kiboSkillSummary(k, s, lv, L, el0), lv };
+    param_element: [el0], param_base: ["kibo"], levels: [[value]], description: kiboSkillSummary(k, s, lv, L, el0, statsOf(ch).cs.kibo?.ks), lv };
   return { ch, skill, value, combo: null, kibo: k, kslot: s.slot };
 }
-// 키보 스킬 설명(한국어 요약): 원문은 중국어(B站 위키)라 데이터에서 뽑은 것만 — 속성·타격별 배율·각인·버프
-function kiboSkillSummary(k, s, lv, L, el0) {
-  const dm = L.damage ?? [];
-  const lines = [dm.length ? `${ELEMENT[el0] ?? el0} 속성 피해: 공격력의 ${dm.map((x) => pct(x)).join(" · ")}${dm.length > 1 ? ` (합 ${pct(dm.reduce((a, x) => a + x, 0))})` : ""}` : "피해 없음"];
+// 키보 스킬 설명(한국어 요약): 원문은 중국어(국服 클라이언트 표)라 데이터에서 뽑은 것만 — 속성·타격별 배율·각인·버프
+// 타 한 칸: "a × n" + 꼬리표(최대 = 여러 타 합계의 최댓값 · 추정 = 타수 추정) — 자세한 근거는 ※ 줄과 data/kibo_skill_review.md
+const KHOW = (h) => (h.n > 1 ? `${pct(h.v)} × ${h.n}` : pct(h.v)) + (/^최대/.test(h.how) ? " (최대)" : /추정/.test(h.how) ? " (추정)" : "");
+function kiboSkillSummary(k, s, lv, L, el0, ks = null) {
+  const dm = L.damage ?? [], hs = (L.hits ?? []).filter((h) => h.n > 0);
+  const tot = dm.reduce((a, x) => a + x, 0);
+  const lines = [!dm.length || !tot ? "피해 없음"
+    : hs.length ? `${ELEMENT[el0] ?? el0} 속성 피해(한 번 쓸 때): 공격력의 ${hs.map(KHOW).join(" + ")}${hs.length > 1 || hs[0].n > 1 ? ` = ${pct(tot)}` : ""}`
+    : `${ELEMENT[el0] ?? el0} 속성 피해: 공격력의 ${dm.map((x) => pct(x)).join(" · ")}${dm.length > 1 ? ` (합 ${pct(tot)})` : ""}`];
+  if (L.est) lines.push(`※ 타수 추정: ${typeof L.est === "string" ? L.est : "설명에 횟수가 없음"}`);
   const sp = s.slot === "fixed" ? BD.kiboFx?.items?.[k.id]?.special : null;
   const S = sp?.levels?.[Math.min(lv, sp.levels.length) - 1];
   if (S) {
     lines.push(...S.gain.map((g) => `아군 전체 ${markName(g.el)} +${g.n}`),
       ...S.use.map((u) => `${markName(u.el)} ${u.n}개 소모${u.over ? " → 초월 피해" : ""}`),
-      ...S.buffs.map((bf) => kiboBuffText(bf, null)));
+      ...S.buffs.map((bf) => kiboBuffText(bf, ks))); // ks: "키보 스탯 N당" 버프를 이 키보 스탯으로 계산
   }
   if (/架势槽造成大量伤害/.test(L.text ?? "")) lines.push("적 아머(강인도)에 큰 피해");
   if (/护盾/.test(L.text ?? "")) lines.push("보호막");
   if (/恢复/.test(L.text ?? "") && /生命/.test(L.text ?? "")) lines.push("HP 회복");
-  return lines.join("\n") + "\n(원문은 중국어라 숫자·효과만 옮김. 타수·지속 시간 미반영)";
+  return lines.join("\n") + "\n(원문은 중국어라 숫자·효과만 옮김. 지속 피해(화상·열상 등)는 뺌)";
 }
 // 특기 레벨의 각인 얻기·쓰기·버프(kibo_fx.json)
 const kiboSpecial = (st) => { const v = kiboStepValue(st); const sp = BD.kiboFx?.items?.[st.kibo]?.special; return v && sp ? sp.levels[Math.min(v.skill.lv, sp.levels.length) - 1] : null; };
@@ -542,7 +552,7 @@ function stepParts(st, h) {
 const isHeavy = (skill, k) => skill.kind === "normal" && /重击|投枪/.test(skill.params[k] ?? "");
 
 // 각인을 써서 붙은 효과(marks.js의 buff)가 이 단계에 주는 피해 증가.
-// 피해 증가(dmg)끼리는 더하고(전투 공식 2번), 적이 받는 피해 증가(taken)는 따로 곱한다고 본다.
+// 피해 증가(dmg)끼리는 더한다. taken은 「맹렬한 추격」(아머 파괴 중, 속성 234)뿐이라 따로 곱한다(문서 4.1의 12).
 function buffBonus(buffs, st, el, broken) {
   const v = stepValue(st);
   let dmg = 0, taken = 0;
@@ -994,7 +1004,7 @@ function skillBlock(i, ch, s) {
       class: `act act-${groupOf(k)}`,
       "data-act": `${ch.id}:${s.slot}:${k}`,
       title: w ? `누를 때마다 1발씩 쌓입니다(${w.length}발 연속, 이어 누르면 다음 발).
-${w.length}발 합계 ${pct(row?.[k] ?? 0)}: 1~${w.length - 1}발 각 ${pct(value)}, ${w.length}발째 ${pct((row?.[k] ?? 0) * w[w.length - 1])}(타별 표·연습장 실측, 12-09).
+${w.length}발 합계 ${pct(row?.[k] ?? 0)}: ${shotRuns(w).map(([a, b, x]) => `${a === b ? a : `${a}~${b}`}발${a === b ? "" : " 각"} ${pct((row?.[k] ?? 0) * x)}`).join(" · ")}(연습장 영상 실측, 12-10).
 
 ${descFor(s, k)}`
         : cw ? `누를 때마다 1타씩 쌓입니다(${c.hits}단, 흐름표에서 이어지면 다음 타).
@@ -1262,10 +1272,11 @@ function renderFlow() {
     const v = stepValue(st);
     if (!v) return;
     // 이 단계가 받는 키보 특기 버프
-    const kx = v.kibo ? [] : Object.entries(marks[idx].kiboUses).flatMap(([o, n]) => kiboUseStats(kbOf.get(Number(o)), n, v.ch));
+    const kx = v.kibo ? [] : [...Object.entries(marks[idx].kiboUses).flatMap(([o, n]) => kiboUseStats(kbOf.get(Number(o)), n, v.ch)),
+      ...[...kbOf.values()].flatMap((kb) => kiboPartyStats(kb, v.ch))]; // + 다른 캐릭터 키보의 상시 파티 효과
     const sx = v.kibo ? [] : skillBuffStats(marks[idx].skillBuffs, v.ch);
     const fmtX = (x) => `${buffName(x.from)} ${statName(x.stat)} +${isPct(x.stat) ? pct(x.v) : int(x.v)}`;
-    const kxTip = (kx.length ? `\n\n[키보 특기 버프] ${kx.map(fmtX).join(" / ")}` : "") + (sx.length ? `\n\n[스킬 버프] ${sx.map(fmtX).join(" / ")}` : "");
+    const kxTip = (kx.length ? `\n\n[키보 버프] ${kx.map(fmtX).join(" / ")}` : "") + (sx.length ? `\n\n[스킬 버프] ${sx.map(fmtX).join(" / ")}` : "");
     // 이 단계에 들어간 버프(버프 이름마다 한 줄, 스탯은 묶어서)
     const allRows = [];
     for (const [cls, xs] of [["kibo", kx], ["skill", sx]]) {
@@ -1417,8 +1428,11 @@ function evaluateRaw() {
   const stats = new Map(state.party.filter(Boolean).map((id) => [id, statsOf(byId.get(id))]));
   // 각인 조건 피해 증가(페페·샬레)와 각인을 써서 붙은 효과(멧사·애니스·카타루·「맹렬한 추격」)를 넣은 값
   // 키보 특기를 쓴 뒤 이 캐릭터가 받는 버프(주인마다 쓴 횟수만큼)
+  // + 다른 캐릭터 키보가 늘 주는 파티 효과(도깨비불 아군 치명타율 등, 처음부터 끝까지)
   const kiboExtra = (i, target) => [...Object.entries(marks[i].kiboUses).flatMap(([owner, n]) =>
-    kiboUseStats(stats.get(Number(owner))?.cs.kibo, n, target)), ...skillBuffStats(marks[i].skillBuffs, target, marks[i].broken)];
+    kiboUseStats(stats.get(Number(owner))?.cs.kibo, n, target)),
+    ...[...stats.values()].flatMap((x) => kiboPartyStats(x.cs.kibo, target)),
+    ...skillBuffStats(marks[i].skillBuffs, target, marks[i].broken)];
   const after = overAfter(marks); // 초월 뒤 15초 효과(build.js OVER_AFTER)
   const all = state.steps.map((st, i) => {
     const v = stepValue(st);
@@ -1780,11 +1794,12 @@ const DNA_CLS = { "희귀": "g5", "우수": "g4", "일반": "g3", "플래티넘"
 // 국服(1.0.1)·일服(1.0.2) 클라이언트 표 모두 설명 문장이 빈 인자(80개). 등급 있는 것은 다른 등급에서 추정(d.est, build_kibo_dna.py)
 const DNA_NO_TEXT = "설명 없음(게임 데이터에 문장이 없음)";
 const DNA_EST_TIP = "게임 데이터에 이 등급 설명이 없어, 같은 인자 다른 등급 값으로 추정(일반 ×1.5 = 우수, ×2 = 희귀)";
-// 인자 효과 한 줄: 키보 자신 스탯 · 캐릭터·아군·적 효과, 없으면 원문(중국어), 그것도 없으면 "설명 없음"
+// 인자 효과 한 줄: 키보 자신 스탯 · 캐릭터·아군·적 효과, 없으면 한국어 문장(text_ko: 에너지·치료 등) → 원문(중국어) → "설명 없음"
 function dnaFx(d, ks, ch) {
   const self = (d.self ?? []).map((x) => `키보 ${statName(x.stat)} ${x.v >= 0 ? "+" : ""}${isPct(x.stat) ? pct(x.v) : int(x.v)}${x.cond ? "(조건부)" : ""}`);
   const bufs = (d.buffs ?? []).map((bf) => kiboBuffText(bf, ks) + (ch && !kiboBuffHits(bf, ch) ? " (안 걸림)" : ""));
-  const s = [...self, ...bufs].join(" · ") || d.text || DNA_NO_TEXT;
+  // d.attr: 설명문이 빈 인자를 클라이언트 능력치 값으로 채운 것(build_kibo_dna.py) — 문장 전체(뜻 모르는 조건부 효과 안내 포함)
+  const s = (d.attr && d.text_ko) || [...self, ...bufs].join(" · ") || d.text_ko || d.text || DNA_NO_TEXT;
   return d.est && s !== DNA_NO_TEXT ? `${s} (추정)` : s;
 }
 // 인자 고르기 창: 등급 칩(희귀·우수·일반·결함) + 검색 + 줄마다 이름·등급·효과
@@ -1802,7 +1817,7 @@ function openDnaPicker({ title, ids, cur, ks, ch, onPick }) {
     el("span", { class: "item-txt" }, el("b", {}, d ? (d.ko ?? d.zh).split("·")[0] : "없음"),
       el("small", {}, d ? dnaFx(d, ks, ch) : "이 칸 비우기")));
   const draw = () => {
-    const shown = list.filter((d) => (!gf || DNA_GRADE(d) === gf) && (!q || `${d.ko} ${d.zh} ${dnaFx(d, ks, ch)}`.includes(q)));
+    const shown = list.filter((d) => (!gf || DNA_GRADE(d) === gf) && (!q || `${d.ko} ${d.zh} ${d.text} ${dnaFx(d, ks, ch)}`.includes(q)));
     body.replaceChildren(row(null), ...shown.map(row), shown.length ? "" : el("div", { class: "no-data" }, "맞는 것이 없습니다."));
   };
   const chips = grades.length > 1 ? el("div", { class: "pick-filter" }, [null, ...grades].map((g) => el("button", {
@@ -2438,7 +2453,7 @@ async function main() {
   CHARS = applyCasts(applySkillFix(await (await fetch("data/characters.json?v=36869a1574")).json())); // 스킬 보정(web/skillfix.js) + 한 번 시전 묶음(web/casts.js)
   byId = new Map(CHARS.map((c) => [c.id, c]));
   try {
-    const r = await fetch("data/kibo.json?v=a583df145a");
+    const r = await fetch("data/kibo.json?v=f5bda1b3c0");
     if (r.ok) KIBOS = await r.json();
   } catch { /* 키보 데이터 아직 없음 */ }
   kiboById = new Map(KIBOS.map((k) => [k.id, k]));

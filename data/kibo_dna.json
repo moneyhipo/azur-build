@@ -24,6 +24,8 @@
    "rarity": 1,
    "kind": "bad",
    "text": "",
+   "text_ko": "그 밖에 문장 없는 효과 있음(조건부 — 값만 있고 뜻 모름)",
+   "attr": true,
    "self": [],
    "buffs": []
   },
@@ -34,6 +36,8 @@
    "rarity": 2,
    "kind": "bad",
    "text": "",
+   "text_ko": "그 밖에 문장 없는 효과 있음(조건부 — 값만 있고 뜻 모름)",
+   "attr": true,
    "self": [],
    "buffs": []
   },
@@ -44,6 +48,8 @@
    "rarity": 2,
    "kind": "bad",
    "text": "",
+   "text_ko": "그 밖에 문장 없는 효과 있음(조건부 — 값만 있고 뜻 모름)",
+   "attr": true,
    "self": [],
    "buffs": []
   },
@@ -86,6 +92,8 @@
    "rarity": 1,
    "kind": "bad",
    "text": "",
+   "text_ko": "그 밖에 문장 없는 효과 있음(조건부 — 값만 있고 뜻 모름)",
+   "attr": true,
    "self": [],
    "buffs": []
   },
@@ -96,6 +104,7 @@
    "rarity": 1,
    "kind": "bad",
    "text": "击败敌人后全属性伤害-2.5%",
+   "text_ko": "적을 처치하면 모든 속성 피해 -2.5%",
    "self": [],
    "buffs": []
   },
@@ -424,7 +433,7 @@
   },
   "532053": {
    "zh": "专注·普通",
-   "ko": "집중·일반",
+   "ko": "전념·일반",
    "grade": "일반",
    "rarity": 3,
    "kind": "innate",
@@ -436,12 +445,11 @@
      "cond": true
     }
    ],
-   "buffs": [],
-   "est": true
+   "buffs": []
   },
   "532054": {
    "zh": "专注·优良",
-   "ko": "집중·우수",
+   "ko": "전념·우수",
    "grade": "우수",
    "rarity": 4,
    "kind": "innate",
@@ -458,7 +466,7 @@
   },
   "532055": {
    "zh": "专注·卓越",
-   "ko": "집중·희귀",
+   "ko": "전념·희귀",
    "grade": "희귀",
    "rarity": 5,
    "kind": "innate",
@@ -707,6 +715,7 @@
    "rarity": 3,
    "kind": "innate",
    "text": "施放奇波技能后，自身恢复能量上限0.6%的能量。",
+   "text_ko": "키보 스킬을 쓰면 자신의 최대 에너지 0.6%만큼 에너지 회복",
    "self": [],
    "buffs": []
   },
@@ -717,6 +726,7 @@
    "rarity": 4,
    "kind": "innate",
    "text": "施放奇波技能后，自身恢复能量上限0.9%的能量。",
+   "text_ko": "키보 스킬을 쓰면 자신의 최대 에너지 0.9%만큼 에너지 회복",
    "self": [],
    "buffs": []
   },
@@ -727,6 +737,7 @@
    "rarity": 5,
    "kind": "innate",
    "text": "施放奇波技能后，自身恢复能量上限1.2%的能量。",
+   "text_ko": "키보 스킬을 쓰면 자신의 최대 에너지 1.2%만큼 에너지 회복",
    "self": [],
    "buffs": [],
    "est": true
@@ -838,6 +849,7 @@
    "rarity": 3,
    "kind": "innate",
    "text": "自身每20秒获得4点能量。",
+   "text_ko": "20초마다 자신이 에너지 4 획득",
    "self": [],
    "buffs": [],
    "est": true
@@ -849,6 +861,7 @@
    "rarity": 4,
    "kind": "innate",
    "text": "自身每20秒获得6点能量。",
+   "text_ko": "20초마다 자신이 에너지 6 획득",
    "self": [],
    "buffs": []
   },
@@ -859,6 +872,7 @@
    "rarity": 5,
    "kind": "innate",
    "text": "自身每20秒获得8点能量。",
+   "text_ko": "20초마다 자신이 에너지 8 획득",
    "self": [],
    "buffs": [],
    "est": true
@@ -890,8 +904,7 @@
      "v": 0.015,
      "always": true
     }
-   ],
-   "est": true
+   ]
   },
   "532081": {
    "zh": "开朗·优良",
@@ -1029,6 +1042,7 @@
    "rarity": 3,
    "kind": "innate",
    "text": "自身施放奇波特技进行治疗时，造成的治疗效果提高10%。",
+   "text_ko": "자신이 특기로 치료할 때 치료 효과 +10%",
    "self": [],
    "buffs": []
   },
@@ -1039,6 +1053,7 @@
    "rarity": 4,
    "kind": "innate",
    "text": "自身施放奇波特技进行治疗时，造成的治疗效果提高15%。",
+   "text_ko": "자신이 특기로 치료할 때 치료 효과 +15%",
    "self": [],
    "buffs": [],
    "est": true
@@ -1050,6 +1065,7 @@
    "rarity": 5,
    "kind": "innate",
    "text": "自身施放奇波特技进行治疗时，造成的治疗效果提高20%。",
+   "text_ko": "자신이 특기로 치료할 때 치료 효과 +20%",
    "self": [],
    "buffs": []
   },
@@ -1060,6 +1076,7 @@
    "rarity": 3,
    "kind": "innate",
    "text": "自身生命值低于50%时，友方全体恢复3.3%生命值上限的生命值。每场战斗仅可触发1次。",
+   "text_ko": "자신의 HP가 50% 미만이 되면 아군 전체가 각자 최대 HP의 3.3% 회복(전투당 1번)",
    "self": [],
    "buffs": []
   },
@@ -1070,6 +1087,7 @@
    "rarity": 4,
    "kind": "innate",
    "text": "自身生命值低于50%时，友方全体恢复4.9%生命值上限的生命值。每场战斗仅可触发1次。",
+   "text_ko": "자신의 HP가 50% 미만이 되면 아군 전체가 각자 최대 HP의 4.9% 회복(전투당 1번)",
    "self": [],
    "buffs": []
   },
@@ -1080,6 +1098,7 @@
    "rarity": 5,
    "kind": "innate",
    "text": "自身生命值低于50%时，友方全体恢复6.6%生命值上限的生命值。每场战斗仅可触发1次。",
+   "text_ko": "자신의 HP가 50% 미만이 되면 아군 전체가 각자 최대 HP의 6.6% 회복(전투당 1번)",
    "self": [],
    "buffs": []
   },
@@ -1090,6 +1109,7 @@
    "rarity": 3,
    "kind": "innate",
    "text": "友方全体受治疗效果提高1.6%。",
+   "text_ko": "아군 전체 받는 치료 효과 +1.6%",
    "self": [],
    "buffs": []
   },
@@ -1100,6 +1120,7 @@
    "rarity": 4,
    "kind": "innate",
    "text": "友方全体受治疗效果提高2.5%。",
+   "text_ko": "아군 전체 받는 치료 효과 +2.5%",
    "self": [],
    "buffs": []
   },
@@ -1110,6 +1131,7 @@
    "rarity": 5,
    "kind": "innate",
    "text": "友方全体受治疗效果提高3.4%。",
+   "text_ko": "아군 전체 받는 치료 효과 +3.4%",
    "self": [],
    "buffs": [],
    "est": true
@@ -1121,6 +1143,7 @@
    "rarity": 3,
    "kind": "innate",
    "text": "自身生命值低于50%时，造成的治疗效果提高20%。",
+   "text_ko": "자신의 HP가 50% 미만일 때 치료 효과 +20%",
    "self": [],
    "buffs": [],
    "est": true
@@ -1132,6 +1155,7 @@
    "rarity": 4,
    "kind": "innate",
    "text": "自身生命值低于50%时，造成的治疗效果提高30%。",
+   "text_ko": "자신의 HP가 50% 미만일 때 치료 효과 +30%",
    "self": [],
    "buffs": []
   },
@@ -1142,6 +1166,7 @@
    "rarity": 5,
    "kind": "innate",
    "text": "自身生命值低于50%时，造成的治疗效果提高40%。",
+   "text_ko": "자신의 HP가 50% 미만일 때 치료 효과 +40%",
    "self": [],
    "buffs": []
   },
@@ -1152,6 +1177,7 @@
    "rarity": 3,
    "kind": "innate",
    "text": "自身每施放1次技能，自身造成的治疗效果提高2.6%，至多可叠加5层，持续10秒。",
+   "text_ko": "자신이 스킬을 1번 쓸 때마다 치료 효과 +2.6%(최대 5중첩, 10초)",
    "self": [],
    "buffs": []
   },
@@ -1162,6 +1188,7 @@
    "rarity": 4,
    "kind": "innate",
    "text": "自身每施放1次技能，自身造成的治疗效果提高4%，至多可叠加5层，持续10秒。",
+   "text_ko": "자신이 스킬을 1번 쓸 때마다 치료 효과 +4%(최대 5중첩, 10초)",
    "self": [],
    "buffs": []
   },
@@ -1172,6 +1199,7 @@
    "rarity": 5,
    "kind": "innate",
    "text": "自身每施放1次技能，自身造成的治疗效果提高5.3%，至多可叠加5层，持续10秒。",
+   "text_ko": "자신이 스킬을 1번 쓸 때마다 치료 효과 +5.3%(최대 5중첩, 10초)",
    "self": [],
    "buffs": []
   },
@@ -1182,6 +1210,7 @@
    "rarity": 3,
    "kind": "innate",
    "text": "自身施放奇波特技时，恢复友方全体各自生命值上限1%的生命值。",
+   "text_ko": "자신이 특기를 쓰면 아군 전체가 각자 최대 HP의 1% 회복",
    "self": [],
    "buffs": []
   },
@@ -1192,9 +1221,9 @@
    "rarity": 4,
    "kind": "innate",
    "text": "自身施放奇波特技时，恢复友方全体各自生命值上限1.5%的生命值。",
+   "text_ko": "자신이 특기를 쓰면 아군 전체가 각자 최대 HP의 1.5% 회복",
    "self": [],
-   "buffs": [],
-   "est": true
+   "buffs": []
   },
   "532103": {
    "zh": "博爱·卓越",
@@ -1203,6 +1232,7 @@
    "rarity": 5,
    "kind": "innate",
    "text": "自身施放奇波特技时，恢复友方全体各自生命值上限2%的生命值。",
+   "text_ko": "자신이 특기를 쓰면 아군 전체가 각자 최대 HP의 2% 회복",
    "self": [],
    "buffs": [],
    "est": true
@@ -1213,16 +1243,16 @@
    "grade": "일반",
    "rarity": 3,
    "kind": "normal",
-   "text": "自身暴击率提高6.6%。",
+   "text": "",
+   "text_ko": "키보 자신 치명타율 +6.7%",
+   "attr": true,
    "self": [
     {
      "stat": "crit",
-     "v": 0.066,
-     "cond": false
+     "v": 0.067
     }
    ],
-   "buffs": [],
-   "est": true
+   "buffs": []
   },
   "533002": {
    "zh": "机敏·优良",
@@ -1294,16 +1324,16 @@
    "grade": "희귀",
    "rarity": 5,
    "kind": "normal",
-   "text": "自身造成的暴击伤害提高30%。",
+   "text": "",
+   "text_ko": "키보 자신 치명타 피해 +30%",
+   "attr": true,
    "self": [
     {
      "stat": "critDmg",
-     "v": 0.3,
-     "cond": false
+     "v": 0.3
     }
    ],
-   "buffs": [],
-   "est": true
+   "buffs": []
   },
   "533007": {
    "zh": "冷静·普通",
@@ -1343,16 +1373,16 @@
    "grade": "희귀",
    "rarity": 5,
    "kind": "normal",
-   "text": "自身造成的冰属性伤害提高20%。",
+   "text": "",
+   "text_ko": "키보 자신 얼음 속성 피해 +20%",
+   "attr": true,
    "self": [
     {
      "stat": "amp:冰",
-     "v": 0.2,
-     "cond": false
+     "v": 0.2
     }
    ],
-   "buffs": [],
-   "est": true
+   "buffs": []
   },
   "533010": {
    "zh": "好胜·普通",
@@ -1376,16 +1406,16 @@
    "grade": "우수",
    "rarity": 4,
    "kind": "normal",
-   "text": "自身攻击力提高150点。",
+   "text": "",
+   "text_ko": "키보 자신 공격력 +200",
+   "attr": true,
    "self": [
     {
      "stat": "atk",
-     "v": 150.0,
-     "cond": false
+     "v": 200.0
     }
    ],
-   "buffs": [],
-   "est": true
+   "buffs": []
   },
   "533012": {
    "zh": "好胜·卓越",
@@ -1393,16 +1423,16 @@
    "grade": "희귀",
    "rarity": 5,
    "kind": "normal",
-   "text": "自身攻击力提高200点。",
+   "text": "",
+   "text_ko": "키보 자신 공격력 +300",
+   "attr": true,
    "self": [
     {
      "stat": "atk",
-     "v": 200.0,
-     "cond": false
+     "v": 300.0
     }
    ],
-   "buffs": [],
-   "est": true
+   "buffs": []
   },
   "533013": {
    "zh": "稳重·普通",
@@ -1410,16 +1440,16 @@
    "grade": "일반",
    "rarity": 3,
    "kind": "normal",
-   "text": "自身防御力提高50点。",
+   "text": "",
+   "text_ko": "키보 자신 방어력 +50",
+   "attr": true,
    "self": [
     {
      "stat": "def",
-     "v": 50.0,
-     "cond": false
+     "v": 50.0
     }
    ],
-   "buffs": [],
-   "est": true
+   "buffs": []
   },
   "533014": {
    "zh": "稳重·优良",
@@ -1523,16 +1553,16 @@
    "grade": "우수",
    "rarity": 4,
    "kind": "normal",
-   "text": "自身造成的光属性伤害提高15%。",
+   "text": "",
+   "text_ko": "키보 자신 빛 속성 피해 +15%",
+   "attr": true,
    "self": [
     {
      "stat": "amp:光",
-     "v": 0.15,
-     "cond": false
+     "v": 0.15
     }
    ],
-   "buffs": [],
-   "est": true
+   "buffs": []
   },
   "533021": {
    "zh": "正直·卓越",
@@ -1540,16 +1570,16 @@
    "grade": "희귀",
    "rarity": 5,
    "kind": "normal",
-   "text": "自身造成的光属性伤害提高20%。",
+   "text": "",
+   "text_ko": "키보 자신 빛 속성 피해 +20%",
+   "attr": true,
    "self": [
     {
      "stat": "amp:光",
-     "v": 0.2,
-     "cond": false
+     "v": 0.2
     }
    ],
-   "buffs": [],
-   "est": true
+   "buffs": []
   },
   "533022": {
    "zh": "孤傲·普通",
@@ -1606,6 +1636,7 @@
    "rarity": 3,
    "kind": "normal",
    "text": "自身受到的伤害降低4.2%。",
+   "text_ko": "자신이 받는 피해 -4.2%",
    "self": [],
    "buffs": []
   },
@@ -1616,6 +1647,7 @@
    "rarity": 4,
    "kind": "normal",
    "text": "自身受到的伤害降低6.3%。",
+   "text_ko": "자신이 받는 피해 -6.3%",
    "self": [],
    "buffs": []
   },
@@ -1626,6 +1658,7 @@
    "rarity": 5,
    "kind": "normal",
    "text": "自身受到的伤害降低8.4%。",
+   "text_ko": "자신이 받는 피해 -8.4%",
    "self": [],
    "buffs": [],
    "est": true
@@ -1637,6 +1670,7 @@
    "rarity": 3,
    "kind": "normal",
    "text": "自身能量恢复速度提高8.4%。该因子效果在奇波对决中不生效。",
+   "text_ko": "자신의 에너지 회복 속도 +8.4%(키보 대결에서는 안 됨)",
    "self": [],
    "buffs": []
   },
@@ -1647,6 +1681,7 @@
    "rarity": 4,
    "kind": "normal",
    "text": "自身能量恢复速度提高12.6%。该因子效果在奇波对决中不生效。",
+   "text_ko": "자신의 에너지 회복 속도 +12.6%(키보 대결에서는 안 됨)",
    "self": [],
    "buffs": []
   },
@@ -1656,10 +1691,16 @@
    "grade": "희귀",
    "rarity": 5,
    "kind": "normal",
-   "text": "自身能量恢复速度提高16.8%。该因子效果在奇波对决中不生效。",
-   "self": [],
-   "buffs": [],
-   "est": true
+   "text": "",
+   "text_ko": "키보 자신 에너지 회복 속도 +16.8%",
+   "attr": true,
+   "self": [
+    {
+     "stat": "energy",
+     "v": 0.168
+    }
+   ],
+   "buffs": []
   },
   "533031": {
    "zh": "洒脱·普通",
@@ -1683,16 +1724,16 @@
    "grade": "우수",
    "rarity": 4,
    "kind": "normal",
-   "text": "自身造成的风属性伤害提高15%。",
+   "text": "",
+   "text_ko": "키보 자신 바람 속성 피해 +15%",
+   "attr": true,
    "self": [
     {
      "stat": "amp:风",
-     "v": 0.15,
-     "cond": false
+     "v": 0.15
     }
    ],
-   "buffs": [],
-   "est": true
+   "buffs": []
   },
   "533033": {
    "zh": "洒脱·卓越",
@@ -1700,16 +1741,16 @@
    "grade": "희귀",
    "rarity": 5,
    "kind": "normal",
-   "text": "自身造成的风属性伤害提高20%。",
+   "text": "",
+   "text_ko": "키보 자신 바람 속성 피해 +20%",
+   "attr": true,
    "self": [
     {
      "stat": "amp:风",
-     "v": 0.2,
-     "cond": false
+     "v": 0.2
     }
    ],
-   "buffs": [],
-   "est": true
+   "buffs": []
   },
   "533034": {
    "zh": "斗士·普通",
@@ -1749,16 +1790,16 @@
    "grade": "희귀",
    "rarity": 5,
    "kind": "normal",
-   "text": "自身攻击力提高14.3%。",
+   "text": "",
+   "text_ko": "키보 자신 공격력 +14.3%",
+   "attr": true,
    "self": [
     {
      "stat": "atkPct",
-     "v": 0.14300000000000002,
-     "cond": false
+     "v": 0.143
     }
    ],
-   "buffs": [],
-   "est": true
+   "buffs": []
   },
   "533037": {
    "zh": "爽朗·普通",
@@ -1815,6 +1856,7 @@
    "rarity": 3,
    "kind": "normal",
    "text": "自身奇波技能冷却效率提高8.4%。",
+   "text_ko": "자신의 키보 스킬 쿨타임 효율 +8.4%",
    "self": [],
    "buffs": []
   },
@@ -1825,6 +1867,7 @@
    "rarity": 4,
    "kind": "normal",
    "text": "自身奇波技能冷却效率提高12.6%。",
+   "text_ko": "자신의 키보 스킬 쿨타임 효율 +12.6%",
    "self": [],
    "buffs": [],
    "est": true
@@ -1836,6 +1879,7 @@
    "rarity": 5,
    "kind": "normal",
    "text": "自身奇波技能冷却效率提高16.8%。",
+   "text_ko": "자신의 키보 스킬 쿨타임 효율 +16.8%",
    "self": [],
    "buffs": [],
    "est": true
@@ -1846,16 +1890,16 @@
    "grade": "일반",
    "rarity": 3,
    "kind": "normal",
-   "text": "自身造成的火属性伤害提高10%。",
+   "text": "",
+   "text_ko": "키보 자신 불 속성 피해 +10%",
+   "attr": true,
    "self": [
     {
      "stat": "amp:火",
-     "v": 0.1,
-     "cond": false
+     "v": 0.1
     }
    ],
-   "buffs": [],
-   "est": true
+   "buffs": []
   },
   "533044": {
    "zh": "热情·优良",
@@ -1911,16 +1955,16 @@
    "grade": "우수",
    "rarity": 4,
    "kind": "normal",
-   "text": "自身造成的水属性伤害提高15%。",
+   "text": "",
+   "text_ko": "키보 자신 물 속성 피해 +15%",
+   "attr": true,
    "self": [
     {
      "stat": "amp:水",
-     "v": 0.15,
-     "cond": false
+     "v": 0.15
     }
    ],
-   "buffs": [],
-   "est": true
+   "buffs": []
   },
   "533048": {
    "zh": "温和·卓越",
@@ -1992,26 +2036,24 @@
    "grade": "일반",
    "rarity": 3,
    "kind": "normal",
-   "text": "自身攻击力提高1.2%，暴击率提高1.2%，造成的暴击伤害提高1.2%。",
+   "text": "",
+   "text_ko": "키보 자신 공격력 +1.2%, 치명타율 +1.2%, 치명타 피해 +1.2%",
+   "attr": true,
    "self": [
     {
      "stat": "atkPct",
-     "v": 0.012,
-     "cond": false
+     "v": 0.012
     },
     {
      "stat": "crit",
-     "v": 0.012,
-     "cond": false
+     "v": 0.012
     },
     {
      "stat": "critDmg",
-     "v": 0.012,
-     "cond": false
+     "v": 0.012
     }
    ],
-   "buffs": [],
-   "est": true
+   "buffs": []
   },
   "533053": {
    "zh": "骁勇·优良",
@@ -2071,21 +2113,20 @@
    "grade": "일반",
    "rarity": 3,
    "kind": "normal",
-   "text": "自身攻击力提高4%，生命值提高1%。",
+   "text": "",
+   "text_ko": "키보 자신 공격력 +4%, HP +1%",
+   "attr": true,
    "self": [
     {
      "stat": "atkPct",
-     "v": 0.04,
-     "cond": false
+     "v": 0.04
     },
     {
      "stat": "hpPct",
-     "v": 0.01,
-     "cond": false
+     "v": 0.01
     }
    ],
-   "buffs": [],
-   "est": true
+   "buffs": []
   },
   "533056": {
    "zh": "坚毅·优良",
@@ -2280,7 +2321,14 @@
    "rarity": 3,
    "kind": "normal",
    "text": "",
-   "self": [],
+   "text_ko": "키보 자신 초월 강도 +100",
+   "attr": true,
+   "self": [
+    {
+     "stat": "over",
+     "v": 100.0
+    }
+   ],
    "buffs": []
   },
   "533068": {
@@ -2290,7 +2338,14 @@
    "rarity": 4,
    "kind": "normal",
    "text": "",
-   "self": [],
+   "text_ko": "키보 자신 초월 강도 +200",
+   "attr": true,
+   "self": [
+    {
+     "stat": "over",
+     "v": 200.0
+    }
+   ],
    "buffs": []
   },
   "533069": {
@@ -2300,7 +2355,14 @@
    "rarity": 5,
    "kind": "normal",
    "text": "",
-   "self": [],
+   "text_ko": "키보 자신 초월 강도 +300",
+   "attr": true,
+   "self": [
+    {
+     "stat": "over",
+     "v": 300.0
+    }
+   ],
    "buffs": []
   },
   "533070": {
@@ -2341,16 +2403,16 @@
    "grade": "희귀",
    "rarity": 5,
    "kind": "normal",
-   "text": "自身超限会心率提高10%。",
+   "text": "",
+   "text_ko": "키보 자신 초월 치명타율 +10%",
+   "attr": true,
    "self": [
     {
      "stat": "overCrit",
-     "v": 0.1,
-     "cond": false
+     "v": 0.1
     }
    ],
-   "buffs": [],
-   "est": true
+   "buffs": []
   },
   "533073": {
    "zh": "友好·普通",
@@ -2359,6 +2421,7 @@
    "rarity": 3,
    "kind": "normal",
    "text": "自身造成的治疗效果提高10%。",
+   "text_ko": "자신의 치료 효과 +10%",
    "self": [],
    "buffs": []
   },
@@ -2369,6 +2432,7 @@
    "rarity": 4,
    "kind": "normal",
    "text": "自身造成的治疗效果提高15%。",
+   "text_ko": "자신의 치료 효과 +15%",
    "self": [],
    "buffs": [],
    "est": true
@@ -2380,6 +2444,7 @@
    "rarity": 5,
    "kind": "normal",
    "text": "自身造成的治疗效果提高20%。",
+   "text_ko": "자신의 치료 효과 +20%",
    "self": [],
    "buffs": []
   },
@@ -2431,25 +2496,24 @@
    "grade": "희귀",
    "rarity": 5,
    "kind": "normal",
-   "text": "自身暴击率提高6%，造成的暴击伤害提高16.7%。",
+   "text": "",
+   "text_ko": "키보 자신 치명타율 +6%, 치명타 피해 +16.6%",
+   "attr": true,
    "self": [
     {
      "stat": "crit",
-     "v": 0.06,
-     "cond": false
+     "v": 0.06
     },
     {
      "stat": "critDmg",
-     "v": 0.16699999999999998,
-     "cond": false
+     "v": 0.166
     }
    ],
-   "buffs": [],
-   "est": true
+   "buffs": []
   },
   "533079": {
    "zh": "强势·普通",
-   "ko": "강세·일반",
+   "ko": "당당·일반",
    "grade": "일반",
    "rarity": 3,
    "kind": "normal",
@@ -2470,7 +2534,7 @@
   },
   "533080": {
    "zh": "强势·优良",
-   "ko": "강세·우수",
+   "ko": "당당·우수",
    "grade": "우수",
    "rarity": 4,
    "kind": "normal",
@@ -2491,7 +2555,7 @@
   },
   "533081": {
    "zh": "强势·卓越",
-   "ko": "강세·희귀",
+   "ko": "당당·희귀",
    "grade": "희귀",
    "rarity": 5,
    "kind": "normal",
@@ -2579,21 +2643,20 @@
    "grade": "일반",
    "rarity": 3,
    "kind": "normal",
-   "text": "自身攻击力提高70点，生命值提高200点。",
+   "text": "",
+   "text_ko": "키보 자신 공격력 +75, HP +200",
+   "attr": true,
    "self": [
     {
      "stat": "atk",
-     "v": 70.0,
-     "cond": false
+     "v": 75.0
     },
     {
      "stat": "hp",
-     "v": 200.0,
-     "cond": false
+     "v": 200.0
     }
    ],
-   "buffs": [],
-   "est": true
+   "buffs": []
   },
   "533086": {
    "zh": "健壮·优良",
@@ -2644,7 +2707,18 @@
    "rarity": 3,
    "kind": "normal",
    "text": "",
-   "self": [],
+   "text_ko": "키보 자신 에너지 회복 속도 +4%, HP +1.1%",
+   "attr": true,
+   "self": [
+    {
+     "stat": "energy",
+     "v": 0.04
+    },
+    {
+     "stat": "hpPct",
+     "v": 0.011
+    }
+   ],
    "buffs": []
   },
   "533089": {
@@ -2654,7 +2728,18 @@
    "rarity": 4,
    "kind": "normal",
    "text": "",
-   "self": [],
+   "text_ko": "키보 자신 에너지 회복 속도 +6%, HP +1.7%",
+   "attr": true,
+   "self": [
+    {
+     "stat": "energy",
+     "v": 0.06
+    },
+    {
+     "stat": "hpPct",
+     "v": 0.017
+    }
+   ],
    "buffs": []
   },
   "533090": {
@@ -2664,7 +2749,18 @@
    "rarity": 5,
    "kind": "normal",
    "text": "",
-   "self": [],
+   "text_ko": "키보 자신 에너지 회복 속도 +8%, HP +2.3%",
+   "attr": true,
+   "self": [
+    {
+     "stat": "energy",
+     "v": 0.08
+    },
+    {
+     "stat": "hpPct",
+     "v": 0.023
+    }
+   ],
    "buffs": []
   },
   "533091": {
@@ -2778,21 +2874,20 @@
    "grade": "희귀",
    "rarity": 5,
    "kind": "normal",
-   "text": "自身造成的暴击伤害提高16%，生命值提高2.2%。",
+   "text": "",
+   "text_ko": "키보 자신 치명타 피해 +16%, HP +2.3%",
+   "attr": true,
    "self": [
     {
      "stat": "critDmg",
-     "v": 0.16,
-     "cond": false
+     "v": 0.16
     },
     {
      "stat": "hpPct",
-     "v": 0.022000000000000002,
-     "cond": false
+     "v": 0.023
     }
    ],
-   "buffs": [],
-   "est": true
+   "buffs": []
   },
   "533097": {
    "zh": "洞察力·普通",
@@ -2869,6 +2964,10 @@
      "stat": "atkPct",
      "v": 0.036000000000000004,
      "cond": false
+    },
+    {
+     "stat": "overCrit",
+     "v": 0.025
     }
    ],
    "buffs": []
@@ -2880,7 +2979,18 @@
    "rarity": 4,
    "kind": "normal",
    "text": "",
-   "self": [],
+   "text_ko": "키보 자신 초월 치명타율 +3.7%, 공격력 +5.4%",
+   "attr": true,
+   "self": [
+    {
+     "stat": "overCrit",
+     "v": 0.037
+    },
+    {
+     "stat": "atkPct",
+     "v": 0.054
+    }
+   ],
    "buffs": []
   },
   "533102": {
@@ -2936,7 +3046,7 @@
    "buffs": [
     {
      "who": "enemy",
-     "stat": "taken",
+     "stat": "takenAll",
      "v": 0.1,
      "always": true
     }
@@ -2944,11 +3054,13 @@
   },
   "533803": {
    "zh": "元气满满",
-   "ko": "기운 가득",
+   "ko": "활력 가득",
    "grade": null,
    "rarity": 6,
    "kind": "special",
    "text": "",
+   "text_ko": "8초마다 키보 자신과 장착 캐릭터가 각자 최대 HP의 4%만큼 HP 회복",
+   "attr": true,
    "self": [],
    "buffs": []
   },
@@ -2959,6 +3071,7 @@
    "rarity": 6,
    "kind": "special",
    "text": "对首领的架势破坏效率提高52%。",
+   "text_ko": "보스 대상 브레이크(자세 파괴) 효율 +52%",
    "self": [],
    "buffs": []
   },
@@ -2969,6 +3082,8 @@
    "rarity": 6,
    "kind": "special",
    "text": "",
+   "text_ko": "그 밖에 문장 없는 효과 있음(조건부 — 값만 있고 뜻 모름)",
+   "attr": true,
    "self": [],
    "buffs": []
   },
@@ -2995,6 +3110,7 @@
    "rarity": 6,
    "kind": "special",
    "text": "友方奇波造成的全属性伤害提高12%，受到的全属性伤害降低5.5%，不可叠加。",
+   "text_ko": "아군 키보의 모든 속성 피해 +12%, 받는 모든 속성 피해 -5.5%(중첩 안 됨)",
    "self": [],
    "buffs": []
   },
@@ -3016,22 +3132,31 @@
   },
   "533809": {
    "zh": "干脆利落",
-   "ko": "단호함",
+   "ko": "단호",
    "grade": null,
    "rarity": 6,
    "kind": "special",
    "text": "",
+   "text_ko": "키보 자신 스킬 쿨타임 효율 +10%, 에너지 회복 효율 +11% (키보 대전 제외)",
+   "attr": true,
    "self": [],
    "buffs": []
   },
   "533810": {
    "zh": "突发奇想",
-   "ko": "기발한 발상",
+   "ko": "기발한 생각",
    "grade": null,
    "rarity": 6,
    "kind": "special",
    "text": "",
-   "self": [],
+   "text_ko": "키보 자신 공격력 +11%, 키보 특수 스킬 시전 시 100% 확률로 키보 스킬 쿨타임 즉시 초기화",
+   "attr": true,
+   "self": [
+    {
+     "stat": "atkPct",
+     "v": 0.11
+    }
+   ],
    "buffs": []
   },
   "533811": {
@@ -3041,6 +3166,8 @@
    "rarity": 6,
    "kind": "special",
    "text": "",
+   "text_ko": "그 밖에 문장 없는 효과 있음(조건부 — 값만 있고 뜻 모름)",
+   "attr": true,
    "self": [],
    "buffs": []
   },
@@ -3051,6 +3178,8 @@
    "rarity": 6,
    "kind": "special",
    "text": "",
+   "text_ko": "그 밖에 문장 없는 효과 있음(조건부 — 값만 있고 뜻 모름)",
+   "attr": true,
    "self": [],
    "buffs": []
   },
@@ -3077,16 +3206,25 @@
    "rarity": 6,
    "kind": "special",
    "text": "",
-   "self": [],
+   "text_ko": "키보 자신 아머 파괴 효율 +10% · 그 밖에 문장 없는 효과 있음(조건부 — 값만 있고 뜻 모름)",
+   "attr": true,
+   "self": [
+    {
+     "stat": "brkEff",
+     "v": 0.1
+    }
+   ],
    "buffs": []
   },
   "533815": {
    "zh": "无孔不入",
-   "ko": "빈틈 공략",
+   "ko": "치밀",
    "grade": null,
    "rarity": 6,
    "kind": "special",
    "text": "自身防御穿透提高21%。",
+   "text_ko": "키보 자신 방어 관통 +21%",
+   "attr": true,
    "self": [
     {
      "stat": "pen",
@@ -3114,27 +3252,31 @@
   },
   "533817": {
    "zh": "灵巧聪慧",
-   "ko": "영리함",
+   "ko": "영리한 두뇌",
    "grade": null,
    "rarity": 6,
    "kind": "special",
    "text": "自身造成伤害时，使敌方受到的全属性伤害提高15%，持续10秒。",
+   "text_ko": "피해를 입히면 적이 받는 모든 속성 피해 +15% (10초 지속)",
+   "attr": true,
    "self": [],
    "buffs": [
     {
      "who": "enemy",
-     "stat": "taken",
+     "stat": "takenAll",
      "v": 0.15
     }
    ]
   },
   "533818": {
    "zh": "大力士",
-   "ko": "장사",
+   "ko": "천하장사",
    "grade": null,
    "rarity": 6,
    "kind": "special",
    "text": "自身攻击力提高10%，超限强度提高170点。",
+   "text_ko": "키보 자신 공격력 +10%, 초월 강도 +170pt",
+   "attr": true,
    "self": [
     {
      "stat": "atkPct",
@@ -3156,7 +3298,14 @@
    "rarity": 6,
    "kind": "special",
    "text": "",
-   "self": [],
+   "text_ko": "키보 자신 이동속도 -20%, 치명타율 +24%",
+   "attr": true,
+   "self": [
+    {
+     "stat": "crit",
+     "v": 0.24
+    }
+   ],
    "buffs": []
   },
   "533820": {
@@ -3183,6 +3332,8 @@
    "rarity": 6,
    "kind": "special",
    "text": "自身造成的全属性伤害提高12.5%，受到的全属性伤害降低12.5%。",
+   "text_ko": "키보 자신 입히는 모든 속성 피해 +12.5%, 받는 모든 속성 피해 -12.5%",
+   "attr": true,
    "self": [
     {
      "stat": "ampAll",
@@ -3199,6 +3350,8 @@
    "rarity": 6,
    "kind": "special",
    "text": "技能冷却效率提高21%。",
+   "text_ko": "키보 자신 스킬 쿨타임 효율 +21%",
+   "attr": true,
    "self": [],
    "buffs": []
   },
@@ -3209,6 +3362,8 @@
    "rarity": 6,
    "kind": "special",
    "text": "自身施放奇波特技或奇波技能时，有30%概率使自身的超限强度及暴击伤害提高30%，持续10秒。",
+   "text_ko": "키보 특수 스킬 또는 키보 스킬 시전 시 30% 확률로 초월 강도 및 치명타 피해 +30% (10초 지속)",
+   "attr": true,
    "self": [
     {
      "stat": "critDmg",
@@ -3230,6 +3385,8 @@
    "rarity": 6,
    "kind": "special",
    "text": "自身生命值提高3%，暴击率提高8%，超限强度提高300点。",
+   "text_ko": "키보 자신 HP +3%, 치명타율 +8%, 초월 강도 +300pt",
+   "attr": true,
    "self": [
     {
      "stat": "hpPct",
@@ -3256,6 +3413,7 @@
    "rarity": 5,
    "kind": "innate",
    "text": "施放奇波特技后，使自身能量恢复速度提高19%，持续16秒。",
+   "text_ko": "특기를 쓰면 자신의 에너지 회복 속도 +19%(16초)",
    "self": [],
    "buffs": []
   },
@@ -3287,6 +3445,8 @@
    "rarity": 5,
    "kind": "innate",
    "text": "",
+   "text_ko": "그 밖에 문장 없는 효과 있음(조건부 — 값만 있고 뜻 모름)",
+   "attr": true,
    "self": [],
    "buffs": []
   },
@@ -3297,7 +3457,18 @@
    "rarity": 5,
    "kind": "innate",
    "text": "",
-   "self": [],
+   "text_ko": "키보 자신 공격력 +18%, 방어력 -4.2%",
+   "attr": true,
+   "self": [
+    {
+     "stat": "atkPct",
+     "v": 0.18
+    },
+    {
+     "stat": "defPct",
+     "v": -0.042
+    }
+   ],
    "buffs": []
   },
   "536005": {
@@ -3323,6 +3494,8 @@
    "rarity": 5,
    "kind": "innate",
    "text": "",
+   "text_ko": "그 밖에 문장 없는 효과 있음(조건부 — 값만 있고 뜻 모름)",
+   "attr": true,
    "self": [],
    "buffs": []
   },
@@ -3370,6 +3543,8 @@
    "rarity": 5,
    "kind": "innate",
    "text": "",
+   "text_ko": "그 밖에 문장 없는 효과 있음(조건부 — 값만 있고 뜻 모름)",
+   "attr": true,
    "self": [],
    "buffs": []
   },
@@ -3396,7 +3571,14 @@
    "rarity": 5,
    "kind": "innate",
    "text": "",
-   "self": [],
+   "text_ko": "키보 자신 빛 속성 피해 +20%",
+   "attr": true,
+   "self": [
+    {
+     "stat": "amp:光",
+     "v": 0.2
+    }
+   ],
    "buffs": []
   },
   "536012": {
@@ -3406,6 +3588,7 @@
    "rarity": 5,
    "kind": "innate",
    "text": "友方全体受治疗效果提高20%。该效果不可叠加。",
+   "text_ko": "아군 전체 받는 치료 효과 +20%(중첩 안 됨)",
    "self": [],
    "buffs": []
   },
@@ -3432,6 +3615,8 @@
    "rarity": 5,
    "kind": "innate",
    "text": "",
+   "text_ko": "그 밖에 문장 없는 효과 있음(조건부 — 값만 있고 뜻 모름)",
+   "attr": true,
    "self": [],
    "buffs": []
   },
@@ -3458,6 +3643,8 @@
    "rarity": 5,
    "kind": "innate",
    "text": "",
+   "text_ko": "그 밖에 문장 없는 효과 있음(조건부 — 값만 있고 뜻 모름)",
+   "attr": true,
    "self": [],
    "buffs": []
   },
@@ -3488,7 +3675,14 @@
    "rarity": 5,
    "kind": "innate",
    "text": "",
-   "self": [],
+   "text_ko": "키보 자신 물 속성 피해 +20%",
+   "attr": true,
+   "self": [
+    {
+     "stat": "amp:水",
+     "v": 0.2
+    }
+   ],
    "buffs": []
   },
   "536019": {
@@ -3514,6 +3708,8 @@
    "rarity": 5,
    "kind": "innate",
    "text": "",
+   "text_ko": "그 밖에 문장 없는 효과 있음(조건부 — 값만 있고 뜻 모름)",
+   "attr": true,
    "self": [],
    "buffs": []
   },
@@ -3524,6 +3720,8 @@
    "rarity": 5,
    "kind": "innate",
    "text": "",
+   "text_ko": "그 밖에 문장 없는 효과 있음(조건부 — 값만 있고 뜻 모름)",
+   "attr": true,
    "self": [],
    "buffs": []
   },
@@ -3534,6 +3732,8 @@
    "rarity": 5,
    "kind": "innate",
    "text": "",
+   "text_ko": "그 밖에 문장 없는 효과 있음(조건부 — 값만 있고 뜻 모름)",
+   "attr": true,
    "self": [],
    "buffs": []
   },
@@ -3544,7 +3744,26 @@
    "rarity": 5,
    "kind": "innate",
    "text": "",
-   "self": [],
+   "text_ko": "키보 자신 공격력 +6%, 방어력 +1.5%, 아머 파괴 효율 +6%, HP +1.5%",
+   "attr": true,
+   "self": [
+    {
+     "stat": "atkPct",
+     "v": 0.06
+    },
+    {
+     "stat": "defPct",
+     "v": 0.015
+    },
+    {
+     "stat": "brkEff",
+     "v": 0.06
+    },
+    {
+     "stat": "hpPct",
+     "v": 0.015
+    }
+   ],
    "buffs": []
   },
   "536024": {
@@ -3575,7 +3794,18 @@
    "rarity": 5,
    "kind": "innate",
    "text": "",
-   "self": [],
+   "text_ko": "키보 자신 물 속성 피해 +10%, 번개 속성 피해 +10%",
+   "attr": true,
+   "self": [
+    {
+     "stat": "amp:水",
+     "v": 0.1
+    },
+    {
+     "stat": "amp:雷",
+     "v": 0.1
+    }
+   ],
    "buffs": []
   },
   "536026": {
@@ -3601,6 +3831,8 @@
    "rarity": 5,
    "kind": "innate",
    "text": "",
+   "text_ko": "그 밖에 문장 없는 효과 있음(조건부 — 값만 있고 뜻 모름)",
+   "attr": true,
    "self": [],
    "buffs": []
   },
@@ -3611,6 +3843,8 @@
    "rarity": 5,
    "kind": "innate",
    "text": "",
+   "text_ko": "그 밖에 문장 없는 효과 있음(조건부 — 값만 있고 뜻 모름)",
+   "attr": true,
    "self": [],
    "buffs": []
   },
@@ -3642,7 +3876,14 @@
    "rarity": 5,
    "kind": "innate",
    "text": "",
-   "self": [],
+   "text_ko": "키보 자신 초월 강도 +110, 받는 나무 속성 피해 -10%, 받는 번개 속성 피해 -10%",
+   "attr": true,
+   "self": [
+    {
+     "stat": "over",
+     "v": 110.0
+    }
+   ],
    "buffs": []
   }
  },
