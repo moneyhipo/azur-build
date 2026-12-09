@@ -18,6 +18,7 @@
 //           to: { els: [속성…] } | { heavy: true }(강공) | { all: true }, stack: 최대 중첩(쓴 각인 1개당 1중첩),
 //           needBreak: 적 아머 파괴 중에만(공식 설명: 「맹렬한 추격」은 초월 피해 불포함) }
 // give:   각인과 상관없이 이 행동을 쓰면 붙는 효과(buff와 같은 꼴, 다음 단계부터)
+// needBuff: 그 스킬 버프(skillbuffs.js id)가 켜져 있을 때만 이 규칙이 동작(모르윈 「찬란」 4타)
 
 // 「趁胜追击」: 각인 1개당 1중첩, 적 아머 파괴 중 초월이 아닌 피해 +10%, 최대 6중첩
 const CHASE = { id: "趁胜追击", label: "「맹렬한 추격」", pct: 0.1, kind: "taken", to: { all: true }, stack: 6, needBreak: true };
@@ -112,12 +113,12 @@ export const MARK_RULES = {
     { on: { s: 3, k: 0 }, gain: [["地", 1]] },
   ],
   109001: [ // 모르윈
-    { on: { s: 1, k: 0, hit: 4 }, use: { els: ["雷"], max: 1, pick: "one", per: "mark" }, note: "「찬란」 상태" },
+    { on: { s: 1, k: 0, hit: 4 }, use: { els: ["雷"], max: 1, pick: "one", per: "mark" }, needBuff: "radiance", note: "「찬란」 상태" },
     { on: { s: 1, k: 0, hit: 5 }, gain: [["雷", 1]] },
     { on: { s: 2, k: 1 }, use: { els: ["雷"], max: 1, pick: "one", per: "mark" }, resume: 4 },
     { on: { s: 3, k: 0 }, use: { els: ["雷", "风"], max: 2, pick: "each", per: "el" }, note: "속성마다 전부 써서 1회" },
     { on: { s: 4, k: 1 }, use: { els: ["雷"], max: 1, pick: "one", per: "mark" }, resume: 4 },
-    { on: { s: 4, k: 3 }, use: { els: ["雷"], max: 1, pick: "one", per: "mark" }, note: "「찬란」 상태" },
+    { on: { s: 4, k: 3 }, use: { els: ["雷"], max: 1, pick: "one", per: "mark" }, needBuff: "radiance", note: "「찬란」 상태" },
   ],
   109002: [ // 샬레
     { on: { s: 1, k: 0, hit: 6 }, gain: [["水", 1]] },

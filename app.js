@@ -511,6 +511,7 @@ function simulateMarks(steps, hits, broken = state.broken) {
       if (!(r.gain || r.use || r.boost || r.give) || !ruleMatches(r, st, hits[i]?.n)) return;
       const key = `${st.c}:${ri}`;
       if (r.after && !flags.get(key)) return;
+      if (r.needBuff && !sbuf.has(`${st.c}:${r.needBuff}`)) return; // 그 상태가 아니면 이 규칙은 없음
       if (r.every) {
         const n = (counts.get(key) ?? 0) + 1;
         counts.set(key, n);
