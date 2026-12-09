@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>아주르 프로밀리아 빌드 계산기 (베타)</title>
+  <link rel="stylesheet" href="style.css">
+  <script>
+    // 테마: 고른 것(localStorage) → 없으면 시스템 설정. 그리기 전에 정해 깜박임이 없게
+    document.documentElement.dataset.theme = localStorage.getItem("azur-theme")
+      ?? (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+  </script>
+</head>
+<body>
+  <main>
+    <header>
+      <div class="title-row">
+        <h1>아주르 프로밀리아 빌드 계산기</h1>
+        <span class="title-actions">
+          <button id="theme" class="theme-btn" title="밝은/어두운 화면 전환"></button>
+          <a class="feedback" href="https://github.com/moneyhipo/azur-build/issues" target="_blank" rel="noopener">피드백·오류 제보</a>
+        </span>
+      </div>
+      <div class="badges">
+        <span class="badge" title="수치는 중국 서버 클라이언트 표(X-Zero-L/AzurPromiliaData) 기준. 한국 서버와 시점이 다를 수 있음">수치: 중국 서버 1.0.1 기준</span>
+      </div>
+    </header>
+
+    <nav id="tabs" class="tabs"></nav>
+
+    <section id="compare" class="panel" hidden>
+      <div class="panel-head"><h2>빌드 비교</h2><span class="sub">탭마다 저장된 빌드를 같은 기준으로 계산합니다</span></div>
+      <div id="compare-body"></div>
+    </section>
+
+    <section class="panel build-view">
+      <div class="panel-head"><h2>파티</h2><button id="bulk" class="stat-btn bulk-btn" title="파티 3명의 성장 단계·키보·장비·영자·토템을 한 번에 맞추기">⚖ 일괄 조정 <span class="stat-btn-go">›</span></button><span class="sub">버튼을 누르면 아래 흐름표에 쌓입니다</span><span id="acct-slot" class="acct-slot"></span></div>
+      <div id="party" class="party"></div>
+    </section>
+
+    <section class="panel build-view">
+      <div class="panel-head">
+        <h2>흐름표</h2>
+        <span class="sub">누르면 지우기 · 끌어서 순서 바꾸기</span>
+        <button id="addBreak" class="ghost" title="흐름표 끝에 아머 파괴 칸을 넣습니다. 끌어서 원하는 위치로 옮기세요. 한 번 더 넣으면 아머 회복">⚡ 아머 파괴 지점</button>
+        <button id="undo" class="ghost">되돌리기</button>
+        <button id="clear" class="ghost">전부 지우기</button>
+      </div>
+      <div id="flow" class="flow"></div>
+    </section>
+
+    <section class="panel build-view">
+      <div class="panel-head"><h2>적</h2><span class="sub">허수아비 수치를 직접 넣습니다 — 실제 피해에 방어·속성 저항·레벨 압제·상성이 들어갑니다</span></div>
+      <div id="enemy" class="enemy"></div>
+    </section>
+
+    <section class="panel build-view">
+      <div class="panel-head"><h2>결과</h2></div>
+      <div id="result"></div>
+    </section>
+    <footer class="credit">
+      비공식·비영리 팬 도구입니다. 넥슨(NEXON)·만쥬(Manjuu)와 관계없습니다.<br>
+      수치 출처: <a href="https://wiki.biligame.com/ap/" target="_blank" rel="noopener">B站 아주르 프로밀리아 위키</a>, 나무위키. 캐릭터 성장·장비·영자 수치는 클라이언트 설정 표(<a href="https://github.com/X-Zero-L/AzurPromiliaData" target="_blank" rel="noopener">X-Zero-L/AzurPromiliaData</a>), 한국어 문장은 <a href="https://azprguide.xyz" target="_blank" rel="noopener">azprguide.xyz</a>.<br>
+      캐릭터·속성·스킬·키보 그림 © NEXON / Manjuu. 그림이 없는 키보는 이 도구에서 직접 그린 그림으로 보입니다.
+    </footer>
+  </main>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

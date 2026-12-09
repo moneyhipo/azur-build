@@ -1,0 +1,105 @@
+{
+ "source": "클라이언트 설정 표(X-Zero-L/AzurPromiliaData, 국服) · 한국어 문장 azprguide.xyz",
+ "levels": [
+  {
+   "lv": 1,
+   "stats": {
+    "atk": 10,
+    "def": 2,
+    "hp": 40,
+    "over": 5
+   },
+   "inherit": 0.09
+  },
+  {
+   "lv": 2,
+   "stats": {
+    "atk": 20,
+    "def": 4,
+    "hp": 80,
+    "over": 10
+   },
+   "inherit": 0.1
+  },
+  {
+   "lv": 3,
+   "stats": {
+    "atk": 30,
+    "def": 6,
+    "hp": 120,
+    "over": 15
+   },
+   "inherit": 0.11
+  },
+  {
+   "lv": 4,
+   "stats": {
+    "atk": 40,
+    "def": 8,
+    "hp": 160,
+    "over": 20
+   },
+   "inherit": 0.12
+  },
+  {
+   "lv": 5,
+   "stats": {
+    "atk": 50,
+    "def": 10,
+    "hp": 200,
+    "over": 25
+   },
+   "inherit": 0.13
+  },
+  {
+   "lv": 6,
+   "stats": {
+    "atk": 60,
+    "def": 12,
+    "hp": 240,
+    "over": 30
+   },
+   "inherit": 0.14
+  },
+  {
+   "lv": 7,
+   "stats": {
+    "atk": 70,
+    "def": 14,
+    "hp": 280,
+    "over": 35
+   },
+   "inherit": 0.15
+  },
+  {
+   "lv": 8,
+   "stats": {
+    "atk": 80,
+    "def": 16,
+    "hp": 320,
+    "over": 40
+   },
+   "inherit": 0.16
+  },
+  {
+   "lv": 9,
+   "stats": {
+    "atk": 90,
+    "def": 18,
+    "hp": 360,
+    "over": 45
+   },
+   "inherit": 0.17
+  },
+  {
+   "lv": 10,
+   "stats": {
+    "atk": 100,
+    "def": 20,
+    "hp": 400,
+    "over": 50
+   },
+   "inherit": 0.18
+  }
+ ]
+}

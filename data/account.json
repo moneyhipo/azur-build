@@ -1,0 +1,1623 @@
+{
+ "source": "클라이언트 설정 표(X-Zero-L/AzurPromiliaData, 국服) — food·world_buff·home_totem·hero_favorability_info. 요리 한국어 이름은 임시 번역(화면엔 아이콘)",
+ "food": [
+  {
+   "id": "暖洋洋炖菜",
+   "name": "따끈따끈 스튜",
+   "name_zh": "暖洋洋炖菜",
+   "group": "atk",
+   "rarity": 4,
+   "stats": [
+    {
+     "stat": "crit",
+     "v": 0.1
+    },
+    {
+     "stat": "critDmg",
+     "v": 0.2
+    }
+   ],
+   "regen": null,
+   "dur": [
+    300,
+    400
+   ],
+   "desc_zh": "食用后全体角色暴击率提升10%，暴击伤害提升20%，持续300秒",
+   "icon": "tex_icon_item_dishes01"
+  },
+  {
+   "id": "金麦腿扒千层",
+   "name": "햄 샌드위치",
+   "name_zh": "金麦腿扒千层",
+   "group": "atk",
+   "rarity": 4,
+   "stats": [
+    {
+     "stat": "over",
+     "v": 100.0
+    },
+    {
+     "stat": "overCrit",
+     "v": 0.08
+    }
+   ],
+   "regen": null,
+   "dur": [
+    300,
+    400
+   ],
+   "desc_zh": "食用后全体角色超限强度增加100，超限会心率提升8%，持续300秒",
+   "icon": "tex_icon_item_dishes220"
+  },
+  {
+   "id": "强效的喵须草",
+   "name": "강력한 냥수염 풀",
+   "name_zh": "强效的喵须草",
+   "group": "atk",
+   "rarity": 3,
+   "stats": [
+    {
+     "stat": "overCrit",
+     "v": 0.09
+    }
+   ],
+   "regen": null,
+   "dur": [
+    350,
+    350
+   ],
+   "desc_zh": "食用后全体角色超限会心率提升9%，持续350秒",
+   "icon": "tex_icon_item_drug07"
+  },
+  {
+   "id": "强效的曼德龙草",
+   "name": "강력한 만드라곤 풀",
+   "name_zh": "强效的曼德龙草",
+   "group": "atk",
+   "rarity": 3,
+   "stats": [
+    {
+     "stat": "brkEff",
+     "v": 0.15
+    }
+   ],
+   "regen": null,
+   "dur": [
+    350,
+    350
+   ],
+   "desc_zh": "食用后全体角色架势破坏效率提升15%，持续350秒",
+   "icon": "tex_icon_item_drug01"
+  },
+  {
+   "id": "强效的水霖花",
+   "name": "강력한 물비 꽃",
+   "name_zh": "强效的水霖花",
+   "group": "atk",
+   "rarity": 3,
+   "stats": [
+    {
+     "stat": "ampAll",
+     "v": 0.12
+    }
+   ],
+   "regen": null,
+   "dur": [
+    350,
+    350
+   ],
+   "desc_zh": "食用后全体角色伤害增幅增加12%，持续350秒",
+   "icon": "tex_icon_item_drug02"
+  },
+  {
+   "id": "强效的霜狼茅",
+   "name": "강력한 서리늑대 풀",
+   "name_zh": "强效的霜狼茅",
+   "group": "atk",
+   "rarity": 3,
+   "stats": [
+    {
+     "stat": "pen",
+     "v": 0.09
+    }
+   ],
+   "regen": null,
+   "dur": [
+    350,
+    350
+   ],
+   "desc_zh": "食用后全体角色防御穿透增加9%，持续350秒",
+   "icon": "tex_icon_item_drug05"
+  },
+  {
+   "id": "强效的夜明菇",
+   "name": "강력한 야광 버섯",
+   "name_zh": "强效的夜明菇",
+   "group": "atk",
+   "rarity": 3,
+   "stats": [
+    {
+     "stat": "atk",
+     "v": 75.0
+    },
+    {
+     "stat": "def",
+     "v": 75.0
+    }
+   ],
+   "regen": null,
+   "dur": [
+    350,
+    350
+   ],
+   "desc_zh": "食用后全体角色攻击力增加75，防御力增加75，持续350秒",
+   "icon": "tex_icon_item_drug08"
+  },
+  {
+   "id": "强效的余烬菇",
+   "name": "강력한 잿불 버섯",
+   "name_zh": "强效的余烬菇",
+   "group": "atk",
+   "rarity": 3,
+   "stats": [
+    {
+     "stat": "atkPct",
+     "v": 0.15
+    }
+   ],
+   "regen": null,
+   "dur": [
+    350,
+    350
+   ],
+   "desc_zh": "食用后全体角色攻击力提升15%，持续350秒",
+   "icon": "tex_icon_item_drug03"
+  },
+  {
+   "id": "强效的震雷果",
+   "name": "강력한 천둥 열매",
+   "name_zh": "强效的震雷果",
+   "group": "atk",
+   "rarity": 3,
+   "stats": [
+    {
+     "stat": "crit",
+     "v": 0.06
+    },
+    {
+     "stat": "critDmg",
+     "v": 0.12
+    }
+   ],
+   "regen": null,
+   "dur": [
+    350,
+    350
+   ],
+   "desc_zh": "食用后全体角色暴击率增加6%，暴击伤害增加12%，持续350秒",
+   "icon": "tex_icon_item_drug06"
+  },
+  {
+   "id": "强效的空之莲",
+   "name": "강력한 하늘 연꽃",
+   "name_zh": "强效的空之莲",
+   "group": "atk",
+   "rarity": 3,
+   "stats": [
+    {
+     "stat": "over",
+     "v": 120.0
+    }
+   ],
+   "regen": null,
+   "dur": [
+    350,
+    350
+   ],
+   "desc_zh": "食用后全体角色超限强度增加120，持续350秒",
+   "icon": "tex_icon_item_drug04"
+  },
+  {
+   "id": "强效的薰影草",
+   "name": "강력한 훈영 풀",
+   "name_zh": "强效的薰影草",
+   "group": "atk",
+   "rarity": 3,
+   "stats": [
+    {
+     "stat": "ampAll",
+     "v": 0.12
+    }
+   ],
+   "regen": null,
+   "dur": [
+    350,
+    350
+   ],
+   "desc_zh": "食用后全体角色全属性伤害提升12%，持续350秒",
+   "icon": "tex_icon_item_drug09"
+  },
+  {
+   "id": "珍珠薯泥",
+   "name": "진주 감자 퓌레",
+   "name_zh": "珍珠薯泥",
+   "group": "atk",
+   "rarity": 3,
+   "stats": [
+    {
+     "stat": "atk",
+     "v": 350.0
+    },
+    {
+     "stat": "def",
+     "v": 100.0
+    }
+   ],
+   "regen": null,
+   "dur": [
+    300,
+    400
+   ],
+   "desc_zh": "食用后全体角色攻击力增加350，防御力增加100，持续300秒",
+   "icon": "tex_icon_item_dishes311"
+  },
+  {
+   "id": "茄红肉丸",
+   "name": "토마토 미트볼",
+   "name_zh": "茄红肉丸",
+   "group": "atk",
+   "rarity": 3,
+   "stats": [
+    {
+     "stat": "over",
+     "v": 50.0
+    },
+    {
+     "stat": "overCrit",
+     "v": 0.04
+    }
+   ],
+   "regen": null,
+   "dur": [
+    300,
+    400
+   ],
+   "desc_zh": "食用后全体角色超限强度增加50，超限会心率提升4%，持续300秒",
+   "icon": "tex_icon_item_dishes04"
+  },
+  {
+   "id": "红茄烘蛋",
+   "name": "토마토 오믈렛",
+   "name_zh": "红茄烘蛋",
+   "group": "atk",
+   "rarity": 3,
+   "stats": [
+    {
+     "stat": "amp:水",
+     "v": 0.1
+    },
+    {
+     "stat": "amp:光",
+     "v": 0.1
+    }
+   ],
+   "regen": null,
+   "dur": [
+    300,
+    400
+   ],
+   "desc_zh": "食用后全体角色水属性，光属性伤害增加10%，持续300秒",
+   "icon": "tex_icon_item_dishes215"
+  },
+  {
+   "id": "红茄汁",
+   "name": "토마토 주스",
+   "name_zh": "红茄汁",
+   "group": "atk",
+   "rarity": 3,
+   "stats": [
+    {
+     "stat": "atk",
+     "v": 250.0
+    },
+    {
+     "stat": "atkPct",
+     "v": 0.05
+    }
+   ],
+   "regen": null,
+   "dur": [
+    300,
+    400
+   ],
+   "desc_zh": "食用后全体角色攻击力增加250，攻击力提升5%，持续300秒",
+   "icon": "tex_icon_item_dishes210"
+  },
+  {
+   "id": "丰获恩典",
+   "name": "풍요의 은혜",
+   "name_zh": "丰获恩典",
+   "group": "atk",
+   "rarity": 3,
+   "stats": [
+    {
+     "stat": "crit",
+     "v": 0.05
+    },
+    {
+     "stat": "critDmg",
+     "v": 0.1
+    }
+   ],
+   "regen": null,
+   "dur": [
+    300,
+    400
+   ],
+   "desc_zh": "食用后全体角色暴击率提升5%，暴击伤害提升10%，持续300秒",
+   "icon": "tex_icon_item_dishes225"
+  },
+  {
+   "id": "谷仓满溢",
+   "name": "가득 찬 곳간",
+   "name_zh": "谷仓满溢",
+   "group": "atk",
+   "rarity": 2,
+   "stats": [
+    {
+     "stat": "brk",
+     "v": 60.0
+    }
+   ],
+   "regen": null,
+   "dur": [
+    300,
+    400
+   ],
+   "desc_zh": "食用后全体角色破韧值增加60，持续300秒",
+   "icon": "tex_icon_item_dishes320"
+  },
+  {
+   "id": "秋日田园派",
+   "name": "가을 전원 파이",
+   "name_zh": "秋日田园派",
+   "group": "atk",
+   "rarity": 2,
+   "stats": [
+    {
+     "stat": "amp:冰",
+     "v": 0.1
+    }
+   ],
+   "regen": null,
+   "dur": [
+    300,
+    400
+   ],
+   "desc_zh": "食用后全体角色冰属性伤害增加10%，持续300秒",
+   "icon": "tex_icon_item_dishes228"
+  },
+  {
+   "id": "跑得快",
+   "name": "날쌘 요리",
+   "name_zh": "跑得快",
+   "group": "atk",
+   "rarity": 2,
+   "stats": [
+    {
+     "stat": "amp:雷",
+     "v": 0.1
+    }
+   ],
+   "regen": null,
+   "dur": [
+    300,
+    400
+   ],
+   "desc_zh": "食用后全体角色雷属性伤害增加10%，持续300秒",
+   "icon": "tex_icon_item_dishes313"
+  },
+  {
+   "id": "狼牙月薯",
+   "name": "늑대이빨 달감자",
+   "name_zh": "狼牙月薯",
+   "group": "atk",
+   "rarity": 2,
+   "stats": [
+    {
+     "stat": "over",
+     "v": 72.0
+    }
+   ],
+   "regen": null,
+   "dur": [
+    300,
+    400
+   ],
+   "desc_zh": "食用后全体角色超限强度增加72，持续300秒",
+   "icon": "tex_icon_item_dishes213"
+  },
+  {
+   "id": "圆滚滚南瓜包",
+   "name": "동글동글 호박빵",
+   "name_zh": "圆滚滚南瓜包",
+   "group": "atk",
+   "rarity": 2,
+   "stats": [
+    {
+     "stat": "critDmg",
+     "v": 0.12
+    }
+   ],
+   "regen": null,
+   "dur": [
+    300,
+    400
+   ],
+   "desc_zh": "食用后全体角色暴击伤害提升12%，持续300秒",
+   "icon": "tex_icon_item_dishes229"
+  },
+  {
+   "id": "火辣辣辣红果",
+   "name": "매콤 빨간 열매",
+   "name_zh": "火辣辣辣红果",
+   "group": "atk",
+   "rarity": 2,
+   "stats": [
+    {
+     "stat": "amp:地",
+     "v": 0.1
+    }
+   ],
+   "regen": null,
+   "dur": [
+    300,
+    400
+   ],
+   "desc_zh": "食用后全体角色地属性伤害增加10%，持续300秒",
+   "icon": "tex_icon_item_dishes318"
+  },
+  {
+   "id": "风拂麦田",
+   "name": "바람 부는 밀밭",
+   "name_zh": "风拂麦田",
+   "group": "atk",
+   "rarity": 2,
+   "stats": [
+    {
+     "stat": "overCrit",
+     "v": 0.05
+    }
+   ],
+   "regen": null,
+   "dur": [
+    300,
+    400
+   ],
+   "desc_zh": "食用后全体角色超限会心率提升5%，持续300秒",
+   "icon": "tex_icon_item_dishes224"
+  },
+  {
+   "id": "隔夜金麦",
+   "name": "오버나이트 금보리",
+   "name_zh": "隔夜金麦",
+   "group": "atk",
+   "rarity": 2,
+   "stats": [
+    {
+     "stat": "amp:水",
+     "v": 0.1
+    }
+   ],
+   "regen": null,
+   "dur": [
+    300,
+    400
+   ],
+   "desc_zh": "食用后全体角色水属性伤害增加10%，持续300秒",
+   "icon": "tex_icon_item_dishes317"
+  },
+  {
+   "id": "奶香薯泥",
+   "name": "우유 감자 퓌레",
+   "name_zh": "奶香薯泥",
+   "group": "atk",
+   "rarity": 2,
+   "stats": [
+    {
+     "stat": "amp:木",
+     "v": 0.1
+    }
+   ],
+   "regen": null,
+   "dur": [
+    300,
+    400
+   ],
+   "desc_zh": "食用后全体角色木属性伤害增加10%，持续300秒",
+   "icon": "tex_icon_item_dishes209"
+  },
+  {
+   "id": "汁汁炖肉",
+   "name": "즙 가득 고기찜",
+   "name_zh": "汁汁炖肉",
+   "group": "atk",
+   "rarity": 2,
+   "stats": [
+    {
+     "stat": "amp:火",
+     "v": 0.1
+    }
+   ],
+   "regen": null,
+   "dur": [
+    300,
+    400
+   ],
+   "desc_zh": "食用后全体角色火属性伤害增加10%，持续300秒",
+   "icon": "tex_icon_item_dishes306"
+  },
+  {
+   "id": "滋滋盐焗肉",
+   "name": "지글지글 소금구이",
+   "name_zh": "滋滋盐焗肉",
+   "group": "atk",
+   "rarity": 2,
+   "stats": [
+    {
+     "stat": "atk",
+     "v": 110.0
+    }
+   ],
+   "regen": null,
+   "dur": [
+    300,
+    300
+   ],
+   "desc_zh": "食用后全体角色攻击力增加110，持续300秒",
+   "icon": "tex_icon_item_dishes322"
+  },
+  {
+   "id": "新月炖肉",
+   "name": "초승달 고기찜",
+   "name_zh": "新月炖肉",
+   "group": "atk",
+   "rarity": 2,
+   "stats": [
+    {
+     "stat": "amp:暗",
+     "v": 0.1
+    }
+   ],
+   "regen": null,
+   "dur": [
+    300,
+    400
+   ],
+   "desc_zh": "食用后全体角色暗属性伤害增加10%，持续300秒",
+   "icon": "tex_icon_item_dishes212"
+  },
+  {
+   "id": "红烩肉排",
+   "name": "토마토 스테이크",
+   "name_zh": "红烩肉排",
+   "group": "atk",
+   "rarity": 2,
+   "stats": [
+    {
+     "stat": "crit",
+     "v": 0.06
+    }
+   ],
+   "regen": null,
+   "dur": [
+    300,
+    400
+   ],
+   "desc_zh": "食用后全体角色暴击率提升6%，持续300秒",
+   "icon": "tex_icon_item_dishes211"
+  },
+  {
+   "id": "派派酥",
+   "name": "파이 과자",
+   "name_zh": "派派酥",
+   "group": "atk",
+   "rarity": 2,
+   "stats": [
+    {
+     "stat": "amp:光",
+     "v": 0.1
+    }
+   ],
+   "regen": null,
+   "dur": [
+    300,
+    400
+   ],
+   "desc_zh": "食用后全体角色光属性伤害增加10%，持续300秒",
+   "icon": "tex_icon_item_dishes309"
+  },
+  {
+   "id": "蛋烧满味",
+   "name": "푸짐한 달걀구이",
+   "name_zh": "蛋烧满味",
+   "group": "atk",
+   "rarity": 2,
+   "stats": [
+    {
+     "stat": "amp:风",
+     "v": 0.1
+    }
+   ],
+   "regen": null,
+   "dur": [
+    300,
+    400
+   ],
+   "desc_zh": "食用后全体角色风属性伤害增加10%，持续300秒",
+   "icon": "tex_icon_item_dishes221"
+  },
+  {
+   "id": "夏露露风味烤串",
+   "name": "하루루식 꼬치구이",
+   "name_zh": "夏露露风味烤串",
+   "group": "atk",
+   "rarity": 2,
+   "stats": [
+    {
+     "stat": "atkPct",
+     "v": 0.1
+    }
+   ],
+   "regen": null,
+   "dur": [
+    300,
+    400
+   ],
+   "desc_zh": "食用后全体角色攻击力提升10%，持续300秒",
+   "icon": "tex_icon_item_dishes28"
+  },
+  {
+   "id": "喵须草",
+   "name": "냥수염 풀",
+   "name_zh": "喵须草",
+   "group": "atk",
+   "rarity": 1,
+   "stats": [
+    {
+     "stat": "overCrit",
+     "v": 0.06
+    }
+   ],
+   "regen": null,
+   "dur": [
+    300,
+    300
+   ],
+   "desc_zh": "食用后全体角色超限会心率提升6%，持续300秒",
+   "icon": "tex_icon_item_drug07"
+  },
+  {
+   "id": "禽肉卷饼",
+   "name": "닭고기 랩",
+   "name_zh": "禽肉卷饼",
+   "group": "atk",
+   "rarity": 1,
+   "stats": [
+    {
+     "stat": "atk",
+     "v": 70.0
+    }
+   ],
+   "regen": null,
+   "dur": [
+    300,
+    400
+   ],
+   "desc_zh": "食用后全体角色攻击力增加70，持续300秒",
+   "icon": "tex_icon_item_dishes204"
+  },
+  {
+   "id": "红萝排骨汤",
+   "name": "당근 갈비탕",
+   "name_zh": "红萝排骨汤",
+   "group": "atk",
+   "rarity": 1,
+   "stats": [
+    {
+     "stat": "crit",
+     "v": 0.04
+    }
+   ],
+   "regen": null,
+   "dur": [
+    300,
+    400
+   ],
+   "desc_zh": "食用后全体角色暴击率提升4%，持续300秒",
+   "icon": "tex_icon_item_dishes219"
+  },
+  {
+   "id": "曼德龙草",
+   "name": "만드라곤 풀",
+   "name_zh": "曼德龙草",
+   "group": "atk",
+   "rarity": 1,
+   "stats": [
+    {
+     "stat": "brkEff",
+     "v": 0.1
+    }
+   ],
+   "regen": null,
+   "dur": [
+    300,
+    300
+   ],
+   "desc_zh": "食用后全体角色架势破坏效率提升10%，持续300秒",
+   "icon": "tex_icon_item_drug01"
+  },
+  {
+   "id": "水霖花",
+   "name": "물비 꽃",
+   "name_zh": "水霖花",
+   "group": "atk",
+   "rarity": 1,
+   "stats": [
+    {
+     "stat": "ampAll",
+     "v": 0.08
+    }
+   ],
+   "regen": null,
+   "dur": [
+    300,
+    300
+   ],
+   "desc_zh": "食用后全体角色伤害增幅增加8%，持续300秒",
+   "icon": "tex_icon_item_drug02"
+  },
+  {
+   "id": "清爽沙拉",
+   "name": "상큼 샐러드",
+   "name_zh": "清爽沙拉",
+   "group": "atk",
+   "rarity": 1,
+   "stats": [
+    {
+     "stat": "atk",
+     "v": 80.0
+    }
+   ],
+   "regen": null,
+   "dur": [
+    300,
+    400
+   ],
+   "desc_zh": "食用后全体角色攻击力增加80，持续300秒",
+   "icon": "tex_icon_item_dishes223"
+  },
+  {
+   "id": "霜狼茅",
+   "name": "서리늑대 풀",
+   "name_zh": "霜狼茅",
+   "group": "atk",
+   "rarity": 1,
+   "stats": [
+    {
+     "stat": "pen",
+     "v": 0.06
+    }
+   ],
+   "regen": null,
+   "dur": [
+    300,
+    300
+   ],
+   "desc_zh": "食用后全体角色防御穿透增加6%，持续300秒",
+   "icon": "tex_icon_item_drug05"
+  },
+  {
+   "id": "夜明菇",
+   "name": "야광 버섯",
+   "name_zh": "夜明菇",
+   "group": "atk",
+   "rarity": 1,
+   "stats": [
+    {
+     "stat": "atk",
+     "v": 50.0
+    },
+    {
+     "stat": "def",
+     "v": 50.0
+    }
+   ],
+   "regen": null,
+   "dur": [
+    300,
+    300
+   ],
+   "desc_zh": "食用后全体角色攻击力增加50，防御力增加50，持续300秒",
+   "icon": "tex_icon_item_drug08"
+  },
+  {
+   "id": "余烬菇",
+   "name": "잿불 버섯",
+   "name_zh": "余烬菇",
+   "group": "atk",
+   "rarity": 1,
+   "stats": [
+    {
+     "stat": "atkPct",
+     "v": 0.1
+    }
+   ],
+   "regen": null,
+   "dur": [
+    300,
+    300
+   ],
+   "desc_zh": "食用后全体角色攻击力提升10%，持续300秒",
+   "icon": "tex_icon_item_drug03"
+  },
+  {
+   "id": "震雷果",
+   "name": "천둥 열매",
+   "name_zh": "震雷果",
+   "group": "atk",
+   "rarity": 1,
+   "stats": [
+    {
+     "stat": "crit",
+     "v": 0.04
+    },
+    {
+     "stat": "critDmg",
+     "v": 0.08
+    }
+   ],
+   "regen": null,
+   "dur": [
+    300,
+    300
+   ],
+   "desc_zh": "食用后全体角色暴击率增加4%，暴击伤害增加8%，持续300秒",
+   "icon": "tex_icon_item_drug06"
+  },
+  {
+   "id": "大块头炭烤肉",
+   "name": "큼직한 숯불구이",
+   "name_zh": "大块头炭烤肉",
+   "group": "atk",
+   "rarity": 1,
+   "stats": [
+    {
+     "stat": "atk",
+     "v": 80.0
+    }
+   ],
+   "regen": null,
+   "dur": [
+    300,
+    400
+   ],
+   "desc_zh": "食用后全体角色攻击力增加80，持续300秒",
+   "icon": "tex_icon_item_dishes06_p"
+  },
+  {
+   "id": "红茄蜜",
+   "name": "토마토 꿀",
+   "name_zh": "红茄蜜",
+   "group": "atk",
+   "rarity": 1,
+   "stats": [
+    {
+     "stat": "atk",
+     "v": 90.0
+    }
+   ],
+   "regen": null,
+   "dur": [
+    300,
+    400
+   ],
+   "desc_zh": "食用后全体角色攻击力增加90，持续300秒",
+   "icon": "tex_icon_item_dishes303"
+  },
+  {
+   "id": "空之莲",
+   "name": "하늘 연꽃",
+   "name_zh": "空之莲",
+   "group": "atk",
+   "rarity": 1,
+   "stats": [
+    {
+     "stat": "over",
+     "v": 80.0
+    }
+   ],
+   "regen": null,
+   "dur": [
+    300,
+    300
+   ],
+   "desc_zh": "食用后全体角色超限强度增加80，持续300秒",
+   "icon": "tex_icon_item_drug04"
+  },
+  {
+   "id": "薰影草",
+   "name": "훈영 풀",
+   "name_zh": "薰影草",
+   "group": "atk",
+   "rarity": 1,
+   "stats": [
+    {
+     "stat": "ampAll",
+     "v": 0.08
+    }
+   ],
+   "regen": null,
+   "dur": [
+    300,
+    300
+   ],
+   "desc_zh": "食用后全体角色全属性伤害提升8%，持续300秒",
+   "icon": "tex_icon_item_drug09"
+  },
+  {
+   "id": "날재료(빨간 열매 등)",
+   "name": "날재료(빨간 열매 등)",
+   "name_zh": "红果·清月果·苦阳果 등",
+   "group": "atk",
+   "rarity": 0,
+   "stats": [
+    {
+     "stat": "atk",
+     "v": 30.0
+    }
+   ],
+   "regen": null,
+   "dur": [
+    300,
+    300
+   ],
+   "desc_zh": "食用后全体角色攻击力增加30,持续300秒",
+   "icon": null
+  },
+  {
+   "id": "浓郁茄汁烩面",
+   "name": "진한 토마토 파스타",
+   "name_zh": "浓郁茄汁烩面",
+   "group": "def",
+   "rarity": 3,
+   "stats": [
+    {
+     "stat": "def",
+     "v": 40.0
+    },
+    {
+     "stat": "defPct",
+     "v": 0.2
+    }
+   ],
+   "regen": null,
+   "dur": [
+    300,
+    400
+   ],
+   "desc_zh": "食用后全体角色防御力增加40，防御力提升20%，持续300秒",
+   "icon": "tex_icon_item_dishes218"
+  },
+  {
+   "id": "金麦面包",
+   "name": "금보리 빵",
+   "name_zh": "金麦面包",
+   "group": "def",
+   "rarity": 2,
+   "stats": [
+    {
+     "stat": "def",
+     "v": 40.0
+    }
+   ],
+   "regen": null,
+   "dur": [
+    300,
+    400
+   ],
+   "desc_zh": "食用后全体角色防御力增加40，持续300秒",
+   "icon": "tex_icon_item_dishes201"
+  },
+  {
+   "id": "蜂蜜松饼",
+   "name": "꿀 팬케이크",
+   "name_zh": "蜂蜜松饼",
+   "group": "def",
+   "rarity": 2,
+   "stats": [
+    {
+     "stat": "defPct",
+     "v": 0.05
+    }
+   ],
+   "regen": null,
+   "dur": [
+    300,
+    326
+   ],
+   "desc_zh": "食用后全体角色防御力增加5%，持续300秒",
+   "icon": "tex_icon_item_dishes_honeypancake"
+  },
+  {
+   "id": "卷卷蛋饼",
+   "name": "돌돌 달걀말이",
+   "name_zh": "卷卷蛋饼",
+   "group": "def",
+   "rarity": 2,
+   "stats": [
+    {
+     "stat": "def",
+     "v": 50.0
+    }
+   ],
+   "regen": null,
+   "dur": [
+    300,
+    400
+   ],
+   "desc_zh": "食用后全体角色防御力增加50，持续300秒",
+   "icon": "tex_icon_item_dishes206"
+  },
+  {
+   "id": "惊奇爆谷",
+   "name": "깜짝 팝콘",
+   "name_zh": "惊奇爆谷",
+   "group": "def",
+   "rarity": 1,
+   "stats": [
+    {
+     "stat": "def",
+     "v": 20.0
+    }
+   ],
+   "regen": null,
+   "dur": [
+    300,
+    400
+   ],
+   "desc_zh": "食用后全体角色防御力增加20，持续300秒",
+   "icon": "tex_icon_item_dishes203"
+  },
+  {
+   "id": "双色派派糖",
+   "name": "두 빛깔 파이 사탕",
+   "name_zh": "双色派派糖",
+   "group": "def",
+   "rarity": 1,
+   "stats": [
+    {
+     "stat": "def",
+     "v": 30.0
+    }
+   ],
+   "regen": null,
+   "dur": [
+    300,
+    400
+   ],
+   "desc_zh": "食用后全体角色防御力增加30，持续300秒",
+   "icon": "tex_icon_item_dishes232"
+  },
+  {
+   "id": "星临者素肉丸",
+   "name": "성림자 채식 미트볼",
+   "name_zh": "星临者素肉丸",
+   "group": "def",
+   "rarity": 1,
+   "stats": [
+    {
+     "stat": "def",
+     "v": 20.0
+    }
+   ],
+   "regen": null,
+   "dur": [
+    300,
+    400
+   ],
+   "desc_zh": "食用后全体角色防御力增加20，持续300秒",
+   "icon": "tex_icon_item_dishes234"
+  },
+  {
+   "id": "玉米煎饼",
+   "name": "옥수수 전병",
+   "name_zh": "玉米煎饼",
+   "group": "def",
+   "rarity": 1,
+   "stats": [
+    {
+     "stat": "def",
+     "v": 30.0
+    }
+   ],
+   "regen": null,
+   "dur": [
+    300,
+    400
+   ],
+   "desc_zh": "食用后全体角色防御力增加30，持续300秒",
+   "icon": "tex_icon_item_dishes202"
+  },
+  {
+   "id": "飞燕舒芙蕾",
+   "name": "제비 수플레",
+   "name_zh": "飞燕舒芙蕾",
+   "group": "def",
+   "rarity": 1,
+   "stats": [
+    {
+     "stat": "def",
+     "v": 25.0
+    }
+   ],
+   "regen": null,
+   "dur": [
+    300,
+    300
+   ],
+   "desc_zh": "食用后全体角色防御力增加25，持续300秒",
+   "icon": "tex_icon_item_dishes308"
+  },
+  {
+   "id": "南瓜杰克蛋糕",
+   "name": "호박 잭 케이크",
+   "name_zh": "南瓜杰克蛋糕",
+   "group": "heal",
+   "rarity": 3,
+   "stats": [
+    {
+     "stat": "def",
+     "v": 30.0
+    }
+   ],
+   "regen": 0.25,
+   "dur": [
+    300,
+    400
+   ],
+   "desc_zh": "食用后全体角色防御力增加30，回血效率提升25%，持续300秒",
+   "icon": "tex_icon_item_dishes226"
+  },
+  {
+   "id": "金麦奶早餐",
+   "name": "금보리 우유 아침",
+   "name_zh": "金麦奶早餐",
+   "group": "heal",
+   "rarity": 2,
+   "stats": [],
+   "regen": 0.15,
+   "dur": [
+    300,
+    400
+   ],
+   "desc_zh": "食用后全体角色回血效率提升15%，持续300秒",
+   "icon": "tex_icon_item_dishes_milkbreadfast"
+  },
+  {
+   "id": "三花露",
+   "name": "삼화 이슬",
+   "name_zh": "三花露",
+   "group": "heal",
+   "rarity": 2,
+   "stats": [],
+   "regen": 0.15,
+   "dur": [
+    300,
+    300
+   ],
+   "desc_zh": "食用后全体角色回血效率提升15%，持续300秒",
+   "icon": "tex_icon_item_dishes316"
+  },
+  {
+   "id": "金红蜜语",
+   "name": "금홍 꿀",
+   "name_zh": "金红蜜语",
+   "group": "heal",
+   "rarity": 1,
+   "stats": [],
+   "regen": 0.04,
+   "dur": [
+    300,
+    300
+   ],
+   "desc_zh": "食用后全体角色回血效率提升4%，持续300秒",
+   "icon": "tex_icon_item_dishes305"
+  },
+  {
+   "id": "蜜汁新月薯",
+   "name": "꿀 초승달 감자",
+   "name_zh": "蜜汁新月薯",
+   "group": "heal",
+   "rarity": 1,
+   "stats": [],
+   "regen": 0.06,
+   "dur": [
+    300,
+    400
+   ],
+   "desc_zh": "食用后全体角色回血效率提升6%，持续300秒",
+   "icon": "tex_icon_item_dishes315"
+  },
+  {
+   "id": "甘味酱菜",
+   "name": "달콤 장아찌",
+   "name_zh": "甘味酱菜",
+   "group": "heal",
+   "rarity": 1,
+   "stats": [],
+   "regen": 0.08,
+   "dur": [
+    300,
+    400
+   ],
+   "desc_zh": "食用后全体角色回血效率提升8%，持续300秒",
+   "icon": "tex_icon_item_dishes216"
+  },
+  {
+   "id": "浮浮云朵糖",
+   "name": "둥실 구름 사탕",
+   "name_zh": "浮浮云朵糖",
+   "group": "heal",
+   "rarity": 1,
+   "stats": [],
+   "regen": 0.1,
+   "dur": [
+    300,
+    400
+   ],
+   "desc_zh": "食用后全体角色回血效率提升10%，持续300秒",
+   "icon": "tex_icon_item_dishes227"
+  },
+  {
+   "id": "璐璐卡营养餐",
+   "name": "루루카 영양식",
+   "name_zh": "璐璐卡营养餐",
+   "group": "heal",
+   "rarity": 1,
+   "stats": [],
+   "regen": 0.06,
+   "dur": [
+    300,
+    400
+   ],
+   "desc_zh": "食用后全体角色回血效率提升6%，持续300秒",
+   "icon": "tex_icon_item_dishes233"
+  },
+  {
+   "id": "璐璐卡爱心药膳(改)",
+   "name": "루루카의 정성 약선(개)",
+   "name_zh": "璐璐卡爱心药膳(改)",
+   "group": "heal",
+   "rarity": 1,
+   "stats": [],
+   "regen": 0.04,
+   "dur": [
+    300,
+    300
+   ],
+   "desc_zh": "食用后全体角色回血效率提升4%，持续300秒",
+   "icon": "tex_icon_item_dishes235"
+  },
+  {
+   "id": "小份波波饼",
+   "name": "작은 보보 빵",
+   "name_zh": "小份波波饼",
+   "group": "heal",
+   "rarity": 1,
+   "stats": [],
+   "regen": 0.03,
+   "dur": [
+    300,
+    400
+   ],
+   "desc_zh": "食用后全体角色回血效率提升3%，持续300秒",
+   "icon": "tex_icon_item_dishes901"
+  }
+ ],
+ "totem": [
+  {
+   "key": "火",
+   "name": "불 토템",
+   "stat": "amp:火",
+   "v": [
+    0.002,
+    0.004,
+    0.006,
+    0.008,
+    0.01,
+    0.012,
+    0.014,
+    0.016,
+    0.018,
+    0.02,
+    0.022,
+    0.024,
+    0.026,
+    0.028,
+    0.03
+   ]
+  },
+  {
+   "key": "风",
+   "name": "바람 토템",
+   "stat": "amp:风",
+   "v": [
+    0.002,
+    0.004,
+    0.006,
+    0.008,
+    0.01,
+    0.012,
+    0.014,
+    0.016,
+    0.018,
+    0.02,
+    0.022,
+    0.024,
+    0.026,
+    0.028,
+    0.03
+   ]
+  },
+  {
+   "key": "地",
+   "name": "땅 토템",
+   "stat": "amp:地",
+   "v": [
+    0.002,
+    0.004,
+    0.006,
+    0.008,
+    0.01,
+    0.012,
+    0.014,
+    0.016,
+    0.018,
+    0.02,
+    0.022,
+    0.024,
+    0.026,
+    0.028,
+    0.03
+   ]
+  },
+  {
+   "key": "木",
+   "name": "나무 토템",
+   "stat": "amp:木",
+   "v": [
+    0.002,
+    0.004,
+    0.006,
+    0.008,
+    0.01,
+    0.012,
+    0.014,
+    0.016,
+    0.018,
+    0.02,
+    0.022,
+    0.024,
+    0.026,
+    0.028,
+    0.03
+   ]
+  },
+  {
+   "key": "冰",
+   "name": "얼음 토템",
+   "stat": "amp:冰",
+   "v": [
+    0.002,
+    0.004,
+    0.006,
+    0.008,
+    0.01,
+    0.012,
+    0.014,
+    0.016,
+    0.018,
+    0.02,
+    0.022,
+    0.024,
+    0.026,
+    0.028,
+    0.03
+   ]
+  },
+  {
+   "key": "水",
+   "name": "물 토템",
+   "stat": "amp:水",
+   "v": [
+    0.002,
+    0.004,
+    0.006,
+    0.008,
+    0.01,
+    0.012,
+    0.014,
+    0.016,
+    0.018,
+    0.02,
+    0.022,
+    0.024,
+    0.026,
+    0.028,
+    0.03
+   ]
+  },
+  {
+   "key": "雷",
+   "name": "번개 토템",
+   "stat": "amp:雷",
+   "v": [
+    0.002,
+    0.004,
+    0.006,
+    0.008,
+    0.01,
+    0.012,
+    0.014,
+    0.016,
+    0.018,
+    0.02,
+    0.022,
+    0.024,
+    0.026,
+    0.028,
+    0.03
+   ]
+  },
+  {
+   "key": "光",
+   "name": "빛 토템",
+   "stat": "amp:光",
+   "v": [
+    0.002,
+    0.004,
+    0.006,
+    0.008,
+    0.01,
+    0.012,
+    0.014,
+    0.016,
+    0.018,
+    0.02,
+    0.022,
+    0.024,
+    0.026,
+    0.028,
+    0.03
+   ]
+  },
+  {
+   "key": "暗",
+   "name": "어둠 토템",
+   "stat": "amp:暗",
+   "v": [
+    0.002,
+    0.004,
+    0.006,
+    0.008,
+    0.01,
+    0.012,
+    0.014,
+    0.016,
+    0.018,
+    0.02,
+    0.022,
+    0.024,
+    0.026,
+    0.028,
+    0.03
+   ]
+  },
+  {
+   "key": "hp",
+   "name": "생명 토템",
+   "stat": "hp",
+   "v": [
+    80,
+    110,
+    140,
+    170,
+    200,
+    230,
+    260,
+    290,
+    320,
+    350,
+    380,
+    410,
+    440,
+    470,
+    500
+   ]
+  }
+ ],
+ "favor": {
+  "levels": [
+   {
+    "lv": 1,
+    "stats": {
+     "atk": 6
+    }
+   },
+   {
+    "lv": 2,
+    "stats": {
+     "atk": 6
+    }
+   },
+   {
+    "lv": 3,
+    "stats": {
+     "atk": 6,
+     "hp": 55
+    }
+   },
+   {
+    "lv": 4,
+    "stats": {
+     "atk": 6,
+     "hp": 55
+    }
+   },
+   {
+    "lv": 5,
+    "stats": {
+     "atk": 12,
+     "hp": 55
+    }
+   },
+   {
+    "lv": 6,
+    "stats": {
+     "atk": 12,
+     "hp": 55
+    }
+   },
+   {
+    "lv": 7,
+    "stats": {
+     "atk": 12,
+     "hp": 110
+    }
+   },
+   {
+    "lv": 8,
+    "stats": {
+     "atk": 12,
+     "hp": 110
+    }
+   },
+   {
+    "lv": 9,
+    "stats": {
+     "atk": 18,
+     "hp": 110
+    }
+   },
+   {
+    "lv": 10,
+    "stats": {
+     "atk": 18,
+     "hp": 110
+    }
+   }
+  ],
+  "same_for_all": true
+ }
+}
