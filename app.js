@@ -2114,9 +2114,30 @@ function bulkApply(vals, allBuilds) {
   save();
   renderAll();
 }
+// 내 프리셋(사용자 12-10): 임의 조정 숫자 묶음에 이름을 붙여 브라우저에 저장. 빌드 저장(STORE_KEY)·빌드 코드와는 따로
+const PRESET_KEY = "azur-bulk-presets";
+function loadPresets() {
+  try { const x = JSON.parse(localStorage.getItem(PRESET_KEY)); return Array.isArray(x) ? x.filter((p) => p?.name && p.vals) : []; } catch { return []; }
+}
+const savePresets = (list) => localStorage.setItem(PRESET_KEY, JSON.stringify(list));
+const presetSummary = (vals) => BULK_FIELDS.filter(([k]) => vals[k] != null).map(([k, label]) => `${label} ${vals[k]}`).join(" · ");
 function openBulk() {
   $("#bulk-dlg")?.remove();
   const inputs = {};
+  const readInputs = () => Object.fromEntries(Object.entries(inputs).map(([k, i]) => [k, i.value === "" ? null : Math.round(Number(i.value))]));
+  const presetBox = el("div", { class: "picks" }), nameIn = el("input", { type: "text", placeholder: "프리셋 이름", maxlength: 20, class: "num-in preset-name" });
+  const drawPresets = () => {
+    const list = loadPresets();
+    presetBox.replaceChildren(...(list.length ? list.map((p) => el("span", { class: "preset" },
+      el("button", { class: "stat-btn", title: presetSummary(p.vals), onclick: () => {
+        for (const [k, i] of Object.entries(inputs)) i.value = p.vals[k] ?? "";
+        bulkApply(p.vals, all.checked); done(`프리셋 「${p.name}」 적용 완료.`);
+      } }, p.name),
+      el("button", { class: "ghost preset-del", title: `「${p.name}」 지우기`, onclick: () => {
+        savePresets(loadPresets().filter((x) => x.name !== p.name)); drawPresets(); done(`프리셋 「${p.name}」 삭제 완료.`);
+      } }, "✕")))
+      : [el("span", { class: "faint-note" }, "아래 임의 조정 칸에 숫자를 넣고 이름을 붙여 저장하면 여기에 버튼이 생깁니다(이 브라우저에만 저장).")]));
+  };
   const all = el("input", { type: "checkbox" });
   const maxVals = (kiboLv, kiboSS) => ({ ...Object.fromEntries(BULK_FIELDS.map(([k]) => [k, "max"])), kiboLv, kiboSS });
   const done = (msg) => { dlg.querySelector(".bulk-msg").textContent = msg; };
@@ -2133,15 +2154,27 @@ function openBulk() {
         el("button", { class: "stat-btn", title: "클라이언트 표가 허용하는 끝. 키보 Lv.100, 나머지는 현 버전과 같음",
           onclick: () => { bulkApply(maxVals(KIBO_LV_MAX, KIBO_SS_MAX), all.checked); done("시스템상 최고치로 맞췄습니다."); } }, "시스템상 최고치", el("span", { class: "stat-btn-val" }, "키보 Lv.100 · 원천맥 6"))),
       el("div", { class: "faint-note" }, "두 최고치는 지금 키보 레벨만 다릅니다(게임 최대 70, 표 최대 100). 조율도 최대 단계로 올라갑니다."),
+      el("h4", {}, "내 프리셋 (누르면 바로 적용 · ✕ 지우기)"),
+      presetBox,
       el("h4", {}, "임의 조정 (숫자 입력 · 빈 칸은 그대로 · 캐릭터마다 최대를 넘으면 최대로)"),
       el("div", { class: "picks bulk-grid" }, BULK_FIELDS.map(([k, label, lo, hi, tip]) => el("label", { class: "pick", title: tip ?? "" }, el("span", {}, label),
         inputs[k] = el("input", { type: "number", min: lo, max: hi, step: 1, placeholder: `${lo}~${hi}`, class: "num-in" })))),
       el("div", { class: "picks" }, el("button", { class: "stat-btn", onclick: () => {
-        const vals = Object.fromEntries(Object.entries(inputs).map(([k, i]) => [k, i.value === "" ? null : Math.round(Number(i.value))]));
+        const vals = readInputs();
         if (Object.values(vals).every((v) => v == null)) { done("바꿀 숫자를 하나 이상 넣으세요."); return; }
         bulkApply(vals, all.checked); done("넣은 숫자로 맞췄습니다.");
-      } }, "임의 조정 적용")),
+      } }, "임의 조정 적용"),
+        nameIn,
+        el("button", { class: "stat-btn", title: "지금 넣은 숫자(빈 칸 빼고)를 이 이름으로 저장. 같은 이름이면 덮어씀", onclick: () => {
+          const vals = Object.fromEntries(Object.entries(readInputs()).filter(([, v]) => v != null));
+          const name = nameIn.value.trim();
+          if (!Object.keys(vals).length) { done("저장할 숫자를 하나 이상 넣으세요."); return; }
+          if (!name) { done("프리셋 이름을 넣으세요."); nameIn.focus(); return; }
+          savePresets([...loadPresets().filter((x) => x.name !== name), { name, vals }]);
+          nameIn.value = ""; drawPresets(); done(`프리셋 「${name}」 저장 완료.`);
+        } }, "프리셋으로 저장")),
       el("div", { class: "bulk-msg base-note" })));
+  drawPresets();
   document.body.append(dlg);
   dlg.showModal();
 }
