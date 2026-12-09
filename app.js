@@ -280,7 +280,14 @@ function comboHits(steps) {
       return { n: shotN, of: w.length, shot: true };
     }
     const v = stepValue(st);
-    if (v?.combo?.stage) { // 여러 단계 묶음(페페 각성 강공): 바로 앞이 같은 행동(사이에 같은 캐릭터 일반공격만 있어도)이면 다음 단계. 일반공격 콤보는 안 끊음
+    if (v?.combo?.share) { // 일반공격과 콤보 칸을 같이 쓰는 묶음(사용자 12-10 페페: 일반-각성-일반 3/4-일반 4/4, 각성×3-일반 4/4)
+      const ck = v.skill.params.indexOf("普攻"), c = comboOf(v.skill, ck);
+      const cont = n && prev?.c === st.c && prev.slot === st.slot && prev.param === ck;
+      n = cont ? (n % c.hits) + 1 : next && prev?.c === st.c ? next : 1;
+      next = 0; prev = { c: st.c, slot: st.slot, param: ck }; iStep++;
+      return { n: Math.min(n, v.combo.hits), of: v.combo.hits, stage: true };
+    }
+    if (v?.combo?.stage) { // 여러 단계 묶음: 바로 앞이 같은 행동이면 다음 단계. 일반공격 콤보는 안 끊음
       const same = sPrev && sPrev.c === st.c && sPrev.slot === st.slot && sPrev.param === st.param && sAt === iStep - 1;
       sN = same ? (sN % v.combo.hits) + 1 : 1;
       sPrev = st; sAt = iStep++;
@@ -297,8 +304,6 @@ function comboHits(steps) {
     const cont = n && prev.c === st.c && prev.slot === st.slot && prev.param === st.param;
     n = cont ? (n % c.hits) + 1 : next && prev?.c === st.c ? next : 1;
     next = 0; prev = st;
-    // 같은 캐릭터 일반공격은 여러 단계 묶음도 안 끊는다(사용자 12-10 페페: 일반 공격 ↔ 각성 강공을 섞어도 서로 콤보 유지)
-    if (sPrev?.c === st.c && sAt === iStep - 2) sAt = iStep - 1;
     return { n, of: c.hits };
   });
 }
@@ -347,7 +352,7 @@ function stepValue(st) {
   if (!skill) return null;
   const row = skill.levels[skillLevel(ch, skill) - 1];
   const g = castOf(skill, st.param);
-  const c = comboOf(skill, st.param) ?? (g ? { ks: g.ks, hits: g.hits ?? 1, cast: true, stage: (g.hits ?? 1) > 1, stageW: g.stageW } : null); // cast: 한 번 시전 묶음(stage: 여러 단계)
+  const c = comboOf(skill, st.param) ?? (g ? { ks: g.ks, hits: g.hits ?? 1, cast: true, stage: (g.hits ?? 1) > 1, stageW: g.stageW, share: !!g.share } : null); // cast: 한 번 시전 묶음(stage: 여러 단계)
   const value = c ? c.ks.reduce((a, j) => a + (row?.[j] ?? 0), 0) / c.hits : row?.[st.param] ?? 0;
   return { ch, skill, value, combo: c };
 }
