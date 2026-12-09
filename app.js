@@ -227,6 +227,36 @@ function resumeAfter(st) {
 const SHOTS = { "103002:1:1": [...Array(11).fill(60 / 920), 260 / 920] };
 const shotsOf = (st) => SHOTS[`${st.c}:${st.slot}:${st.param}`] ?? null;
 
+// 일반 공격(普攻) 단계별 배율(12-09): 1레벨 %, 단계마다 [普攻 칸별 값](칸 순서 = comboOf ks). 합계는 표와 정확히 같다.
+// 근거: 외부 계산기 타별 표(_raw/ext_ref/optimizer_heroes.json) — 단계별 합이 표 합계와 맞는 캐릭터만.
+// 연습장 실측(체험 캐릭터): 루비 16·26·48(4타), 한요요 18·40·42·60·220(표 합 340%에 빠진 40%는 4·5타에 20%씩 — 영상으로 확인).
+// 표가 안 맞는 펭펭·도산소옥·심포리아·멧사·미티·샬레는 아직 똑같이 나눔.
+const COMBO_STAGES = {
+  101003: [[18], [40], [42], [60], [220]], // 한요요(연습장 5타 전부 실측 12-09: 21·46·48·69·253 ÷ 1.17)
+  101008: [[25], [55], [64], [178]], // 페페
+  101014: [[15], [35], [54], [105]], // 난향자
+  102001: [[15], [25], [45], [70], [90]], // 릴리
+  103002: [[16], [26], [48]], // 루비
+  107003: [[35], [34], [80], [120]], // 아비
+  108001: [[20], [40], [72], [92], [110]], // 테라라
+  108002: [[20], [30], [92]], // 루루카
+  108005: [[24, 0], [48, 0], [35, 40]], // 카타루 [불, 땅]
+  109001: [[14, 14], [30, 29], [56, 70], [94, 54], [169, 36]], // 모르윈 [번개, 바람]
+  111001: [[48], [50], [60], [105]], // 파란타
+  112001: [[30], [50], [107], [66], [128]], // 캐시벨
+  112002: [[10], [24], [105]], // 애니스
+  199001: [[15], [32], [45], [50], [60]], // 성림자
+  199003: [[20], [36], [70], [80], [130]], // 노노
+  199008: [[22], [36], [48], [80]], // 메이플
+};
+// 이 캐릭터·칸 묶음의 단계별 몫(합계에 곱함): [[칸별 몫]…] 또는 null
+function comboStageW(cid, skill, combo) {
+  const t = COMBO_STAGES[cid];
+  if (!t || skill.kind !== "normal" || skill.params[combo.ks[0]] !== "普攻" || t.length !== combo.hits || t[0].length !== combo.ks.length) return null;
+  const tot = combo.ks.map((_, ji) => t.reduce((a, r) => a + r[ji], 0));
+  return t.map((r) => r.map((x, ji) => (tot[ji] ? x / tot[ji] : 0)));
+}
+
 // 흐름표 단계마다 일반공격이 몇 타째인지. 같은 캐릭터의 일반공격이 이어지는 동안 1, 2, … N, 1, …
 // 다른 행동이 끼면 끊긴다(그 행동이 "普攻第X段"으로 이어 주면 X타부터)
 function comboHits(steps) {
@@ -473,7 +503,8 @@ function stepParts(st, h) {
   const pe = v.skill.param_element ?? [];
   const pb = v.skill.param_base ?? [];
   const w = shotsOf(st);
-  const sw = v.combo?.stageW && h?.stage ? v.combo.stageW[h.n - 1] : null; // 단계마다 칸별 몫
+  const cw = v.combo && !v.combo.cast && h?.n && !h.stage ? comboStageW(st.c, v.skill, v.combo) : null; // 일반 공격 N타
+  const sw = v.combo?.stageW && h?.stage ? v.combo.stageW[h.n - 1] : cw ? cw[h.n - 1] : null; // 단계마다 칸별 몫
   return v.combo
     ? v.combo.ks.map((j, ji) => ({ k: j, v: (row[j] ?? 0) * (sw ? sw[ji] : 1 / v.combo.hits), el: pe[j], base: pb[j] ?? "atk" }))
     : [{ k: st.param, v: (row[st.param] ?? 0) * (w ? w[(h?.shot ? h.n : 1) - 1] : 1), el: pe[st.param], base: pb[st.param] ?? "atk" }];
@@ -920,13 +951,20 @@ function skillBlock(i, ch, s) {
     const c = comboOf(s, k);
     if (c && c.ks[0] !== k) return; // 두 속성 일반공격은 버튼 하나
     const w = SHOTS[`${ch.id}:${s.slot}:${k}`];
-    const value = c ? c.ks.reduce((a, j) => a + (row?.[j] ?? 0), 0) / c.hits : g ? g.ks.reduce((a, j) => a + (row?.[j] ?? 0), 0) / (g.hits ?? 1)
+    const cw = c ? comboStageW(ch.id, s, c) : null; // 일반 공격 단계별 몫(COMBO_STAGES)
+    const stageV = (W, n) => (c ?? g).ks.reduce((a, j, ji) => a + (row?.[j] ?? 0) * W[n][ji], 0); // n단계 배율
+    const value = cw ? stageV(cw, 0) : g?.stageW ? stageV(g.stageW, 0)
+      : c ? c.ks.reduce((a, j) => a + (row?.[j] ?? 0), 0) / c.hits : g ? g.ks.reduce((a, j) => a + (row?.[j] ?? 0), 0) / (g.hits ?? 1)
       : (row?.[k] ?? 0) * (w ? w[0] : 1);
     grp[groupOf(k)].push(el("button", {
       class: `act act-${groupOf(k)}`,
       "data-act": `${ch.id}:${s.slot}:${k}`,
       title: w ? `누를 때마다 1발씩 쌓입니다(${w.length}발 연속, 이어 누르면 다음 발).
 ${w.length}발 합계 ${pct(row?.[k] ?? 0)}: 1~${w.length - 1}발 각 ${pct(value)}, ${w.length}발째 ${pct((row?.[k] ?? 0) * w[w.length - 1])}(타별 표·연습장 실측, 12-09).
+
+${descFor(s, k)}`
+        : cw ? `누를 때마다 1타씩 쌓입니다(${c.hits}단, 흐름표에서 이어지면 다음 타).
+타별 배율(타별 표·연습장 실측 12-09): ${cw.map((_, n) => `${n + 1}타 ${pct(stageV(cw, n))}`).join(" · ")} (합계 ${pct(c.ks.reduce((a, j) => a + (row?.[j] ?? 0), 0))})
 
 ${descFor(s, k)}`
         : c
@@ -953,7 +991,7 @@ ${descFor(s, k)}`
         renderFlow();
         renderResult();
       },
-    }, c ? `${actName(s, k)} 1타` : g?.hits > 1 ? `${actName(s, k)} 1단계` : actName(s, k), el("span", { class: "v" }, c || g?.hits > 1 ? `≈${pct(value)}` : pct(value)),
+    }, c ? `${actName(s, k)} 1타` : g?.hits > 1 ? `${actName(s, k)} 1단계` : actName(s, k), el("span", { class: "v" }, (c && !cw) || (g?.hits > 1 && !g.stageW) ? `≈${pct(value)}` : pct(value)),
       el("span", { class: "act-no", hidden: "" })));
   });
   if (GAUGE[ch.id] && s.slot === 1) grp.awake.push(el("span", { class: "gauge-line", "data-gauge": ch.id }));
@@ -1222,7 +1260,7 @@ function renderFlow() {
       v.kibo ? el("span", { class: "face kibo-face" }, itemIcon("kibo", v.kibo)) : face(v.ch),
       el("div", { class: "name" }, v.kibo ? `키보 · ${v.ch.name}` : v.ch.name),
       el("div", { class: "kind" }, label, h?.n ? el("span", { class: "of" }, `/${h.of}`) : ""),
-      el("div", { class: "val" }, v.combo ? `≈${pct(marks[idx].value)}` : pct(marks[idx].value),
+      el("div", { class: "val" }, v.combo && !(v.combo.stageW || (h?.n && !h.stage && comboStageW(st.c, v.skill, v.combo))) ? `≈${pct(marks[idx].value)}` : pct(marks[idx].value),
         marks[idx].value > marks[idx].base + 1e-9
           ? el("span", { class: "boost", title: "각인 효과로 오른 만큼" }, ` +${pct(marks[idx].value / marks[idx].base - 1)}`) : ""),
       marks[idx].granted.length ? el("div", { class: "buff-chips" }, marks[idx].granted.map((g) =>
