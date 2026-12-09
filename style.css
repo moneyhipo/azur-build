@@ -105,12 +105,14 @@ button:disabled { opacity: .4; cursor: default; }
   border: 1px solid var(--line); border-radius: 6px; background: var(--panel);
   font-size: 12px; padding: 1px 4px;
 }
-.acts { display: flex; flex-wrap: wrap; gap: 4px; }
+/* 행동 버튼: 같은 폭 칸에 줄 맞춤(사용자 12-09 "난잡"). 이름 왼쪽·배율 오른쪽, 번호 배지는 모서리에 띄워 자리 안 차지 */
+.acts { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px; }
 .act {
-  display: inline-flex; align-items: baseline; gap: 6px;
+  position: relative; display: flex; align-items: baseline; gap: 6px; text-align: left; min-width: 0;
   border: 1px solid var(--line); border-radius: 8px; background: var(--soft);
-  padding: 4px 8px; font-size: 13px;
+  padding: 5px 8px; font-size: 13px;
 }
+.act > .v { margin-left: auto; white-space: nowrap; }
 .act:hover { border-color: var(--el); background: var(--panel); }
 .act:active { transform: translateY(1px); }
 .act .v { font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
@@ -472,5 +474,15 @@ footer.credit a { color: inherit; }
 .enemy-fields .num-in { width: 76px; }
 /* 스킬 버튼: 흐름표 몇 번째 칸인지 */
 .act.picked { border-color: var(--el); }
-.act-no { margin-left: 6px; padding: 0 6px; border-radius: 999px; font-size: 11px; font-weight: 700; background: var(--el); color: #fff; }
+.act-no { position: absolute; top: -7px; right: -5px; min-width: 18px; box-sizing: border-box; text-align: center; padding: 0 5px; border-radius: 999px; font-size: 11px; line-height: 16px; font-weight: 700; background: var(--el); color: #fff; font-variant-numeric: tabular-nums; }
 .kibo-out { font-size: 12px; padding: 1px 8px; color: var(--muted); }
+.act .ammo { font-size: 11px; color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.act:disabled { opacity: .45; cursor: not-allowed; }
+.act.burst .ammo { margin-left: auto; }
+.act-groups { display: flex; flex-direction: column; gap: 8px; }
+.acts-special .act { border-color: var(--el); border-width: 2px; font-weight: 700; }
+.acts-special .act > .v { color: var(--el); }
+.acts-move { padding-top: 8px; border-top: 1px dashed var(--line); }
+.acts-move .act { opacity: .7; }
+.acts-move .act:hover { opacity: 1; }
+.gauge-line { align-self: center; font-size: 12px; color: var(--muted); padding: 0 4px; }

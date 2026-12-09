@@ -83,7 +83,7 @@ export async function loadBuildData(fetchJson) {
 // ---------- 빌드 상태 ----------
 // state.build[캐릭터 id] = { talent, grade, soul: { id, lv, star }, gear: { <부위>: { id, lv } } }
 // 비어 있으면 최대(사용자 12-08: 최대 스탯 기준). 조율은 기본 0(중복 획득이라 최대가 기본이 아님).
-// 레벨 상한 개방(hero_rank 突破, Lv50→100 5번)은 Lv.100 기준이라 늘 5번 다 넣는다(고르는 칸 없음).
+// 레벨 상한 개방(hero_rank 突破)의 attribute 칸은 게임 화면 값에 안 들어가 계산에서 뺐다(12-09, 아래 2번).
 // 사용자 12-09: 이 게임에서 '돌파'라 부르는 건 조율이다 → 화면에 '돌파'라는 말을 쓰지 않는다.
 export function resolveBuild(charId, b = {}, D = DATA) {
   const g = D.growth?.[charId];
@@ -226,7 +226,8 @@ export function charStats(ch, build, kibo, D = DATA, preview = false, acct = nul
   // 1) 캐릭터 기본값(최대 레벨)
   if (g?.base) { out.has = true; addAttrs(`Lv.${g.maxLevel ?? "최대"} 기본`, g.base, "base"); }
   // 2) 레벨 상한 개방(Lv.100이면 5번 다)·별의 은총(고른 단계까지)
-  g?.rank?.slice(0, b.rank).forEach((r, i) => { addAttrs(`레벨 상한 개방 ${i + 1} (Lv.${50 + i * 10}→${60 + i * 10})`, r.attrs, "base"); });
+  // 레벨 상한 개방(hero_rank)의 attribute는 안 넣는다(12-09): 문서 골든 1.11-ex4의 게임 화면 흰 공격력 1583
+  //   = Lv.100 기본 635 + 임계 120 + 별의 은총 224 + 영자 604 — hero_rank 공격력 19×5·치명·마법 방어는 빠져 있다.
   // 은총 룬의 스킬 레벨: skillUp 칸 0~3 = hero.skillSystem 순서(일반공격·액티브·궁극·연계, docs/데이터.md)
   g?.talent?.slice(0, b.talent).forEach((t, i) => {
     addAttrs(`별의 은총 ${i + 1}`, t.attrs, "base"); out.skillLv += t.skillLv ?? 0;

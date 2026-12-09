@@ -3,6 +3,7 @@ import { kindIcon, kiboArt } from "./art.js";
 import { MARK_RULES, MARK_EFFECTS } from "./marks.js";
 import { applySkillFix } from "./skillfix.js";
 import { SKILL_BUFFS } from "./skillbuffs.js";
+import { GRADE_BUFFS } from "./gradebuffs.js";
 import { applyCasts, castOf } from "./casts.js";
 import { DATA as BD, loadBuildData, charStats, finalStats, stepDamage, overDamage, MARK_MAX, resolveBuild, statName, isPct,
   talentSkillUp, SKILL_UP_SLOT, soulStar, soulStarMax, soulSkillText, kiboBondLv, kiboBondMax,
@@ -118,6 +119,63 @@ function actName(skill, k) {
 // 스킬 이름·설명: 나무위키 한국어(name_ko·desc_ko)가 있으면 그것
 const skillName = (s) => s.name_ko ?? s.name;
 const skillDesc = (s) => s.desc_ko ?? s.description;
+// 툴팁용: 문장마다 줄바꿈, [강공]·[회피 공격] 칸 사이는 빈 줄(사용자 12-09 "어케 읽으라는거")
+const sentences = (t) => [...new Set(String(t ?? "").split(/(?<=[다요]\.|\)\.)\s*/).map((x) => x.trim()).filter(Boolean))];
+const descText = (s) => String(skillDesc(s) ?? "").split(/(?=\[[^\]]+\])/).map((p) => sentences(p).join("\n")).join("\n\n");
+// 행동 이름의 낱말(숫자 붙은 '1타' 같은 건 뺌)이 다 들어 있는 문장
+const looseHit = (name, x) => { const w = name.split(/\s+/).filter((v) => v.length > 1 && !/\d/.test(v)); return w.length > 0 && w.every((v) => x.includes(v)); };
+// 버튼 하나(행동 칸 k)의 설명만: [이름] 칸을 고르고, 그 안에서 이 행동 문장만(더 긴 다른 행동 이름이 나오는 문장은 뺌)
+function descFor(s, k) {
+  const full = String(skillDesc(s) ?? "");
+  const secs = full.split(/(?=\[[^\]]+\])/).map((p) => { const m = /^\[([^\]]+)\]\s*/.exec(p); return m ? { name: m[1], body: p.slice(m[0].length) } : { name: "", body: p }; });
+  const names = (s.param_ko ?? []).map((x) => String(x ?? "").replace(/\s*\(.*\)$/, "").trim());
+  const name = names[k] ?? "";
+  if (!name) return descText(s);
+  const named = secs.find((x) => x.name === name) ?? secs.filter((x) => x.name && name.includes(x.name)).sort((a, b) => b.name.length - a.name.length)[0];
+  const sec = named ?? secs[0];
+  const head = (x) => (x.name ? `[${x.name}]\n` : "");
+  const key = /「[^」]+」/.exec(name)?.[0] ?? name;
+  const longer = names.filter((x, j) => j !== k && x.length > name.length && (x.includes(key) || looseHit(key, x)));
+  const others = sec.name ? [] : names.filter((x, j) => j !== k && /「/.test(x)).map((x) => /「[^」]+」/.exec(x)[0]);
+  const main = sec.name ? name === sec.name : k === 0;
+  let ss = sentences(sec.body);
+  // 단계 칸(강공 2단계, 강공 2 충전 완료 등): "2단계"·"2형"이 처음 나온 문장부터 다른 단계 번호가 나올 때까지.
+  // "강인성 1단계 강화"·"최대 3단계까지"·"3단계에 걸쳐"는 단계 이름이 아니라 뺌
+  const stageNo = (n) => { const m = /(\d+)\s*(단계|형)?(?:\s|$)/.exec(n); return m ? m[1] + (m[2] ?? "형") : null; }; // "강공 2" = 강공 2형
+  const stageMarks = (x) => [...x.matchAll(/(최대\s*)?(\d+)\s*(단계|형)(?!\s*강화|까지|에 걸쳐)/g)].filter((m) => !m[1]).map((m) => m[2] + m[3]);
+  const runOf = (st) => {
+    const i0 = ss.findIndex((x) => stageMarks(x).includes(st)); if (i0 < 0) return null;
+    const kind = st.replace(/^\d+/, ""); // "형" 칸 안의 "1단계" 같은 하위 단계에서는 안 끊음
+    const same = (x) => stageMarks(x).filter((m) => m.endsWith(kind));
+    let i1 = i0 + 1; while (i1 < ss.length && (same(ss[i1]).includes(st) || !same(ss[i1]).length)) i1++;
+    return ss.slice(i0, i1);
+  };
+  const stage = stageNo(name);
+  const stageRun = () => runOf(stage);
+  const run = !main && stage ? stageRun() : null;
+  let dropped = false;
+  if (main || (stage && !run)) { // 기본 칸(또는 '강공 1'처럼 설명에 제 단계가 없는 칸): 다른 단계 칸 몫의 문장은 뺌
+    const drop = new Set(names.filter((x, j) => j !== k).map(stageNo).filter((v) => v && v !== stage).flatMap((v) => runOf(v) ?? []));
+    if (drop.size && drop.size < ss.length) { ss = ss.filter((x) => !drop.has(x)); dropped = true; }
+  }
+  if (run) ss = run;
+  else if (!main && !dropped) {
+    const strict = ss.filter((x) => x.includes(key));
+    if (strict.length) ss = strict;
+    else {
+      const lh = ss.filter((x) => looseHit(key, x));
+      if (lh.length) ss = lh;
+      else {
+        // 머리글에 없으면 다른 칸에서 찾는다(예: 페페 '피해 증가'는 [강공] 칸 문장)
+        const hits = secs.map((x) => ({ x, ss: sentences(x.body).filter((y) => looseHit(key, y)) })).filter((v) => v.ss.length);
+        if (hits.length) return hits.map((v) => head(v.x) + v.ss.join("\n")).join("\n\n");
+      }
+    }
+  }
+  ss = ss.filter((x) => !longer.some((l) => x.includes(l) || (main && looseHit(l, x))) && !(main && others.some((o) => x.includes(o))));
+  if (!ss.length) ss = sentences(sec.body);
+  return head(sec) + ss.join("\n");
+}
 
 function combatSkills(ch) {
   return ch.skills.filter((s) => COMBAT_KINDS.includes(s.kind) && s.levels.length);
@@ -262,12 +320,23 @@ function stepBreakCoef(st) {
 
 // 스킬 버프가 이 캐릭터(target)에게 주는 스탯. self = 주인만, party·main·enemy = 모두(적 디버프는 모든 피해에)
 // 흐름표 버프 정의: 캐릭터 스킬(web/skillbuffs.js) + 끼운 영자 스킬(문장에서 읽음)
-const buffDefs = (id) => [...(SKILL_BUFFS[id] ?? []), ...soulBuffDefs(id), ...fxBuffDefs(id)];
+// 조율 버프(web/gradebuffs.js): 고른 조율 단계까지. patch는 기존 스킬 버프를 고친다(루비 「분노」 9중첩 등)
+const gradeOf = (id) => state.build[id]?.grade ?? 0;
+function gradeDefs(id) {
+  const g = gradeOf(id), xs = (GRADE_BUFFS[id] ?? []).filter((d) => d.grade <= g);
+  const patches = xs.filter((d) => d.patch);
+  const base = (SKILL_BUFFS[id] ?? []).map((d) => patches.filter((p) => p.patch === d.id).reduce((a, p) => ({ ...a, ...(p.set ?? {}),
+    on: p.onN ? (a.on ?? []).map((o) => (p.onN[`${o.s}:${o.k}`] ? { ...o, n: p.onN[`${o.s}:${o.k}`] } : o)) : a.on,
+    stats: [...(a.stats ?? []), ...(p.addStats ?? [])], label: `${a.label} + 조율 ${p.grade}` }), d));
+  return [...base, ...xs.filter((d) => !d.patch && !d.skip)];
+}
+const buffDefs = (id) => [...gradeDefs(id), ...soulBuffDefs(id), ...fxBuffDefs(id)];
 // 장비 고유 옵션·세트·조율·키보 특성의 조건부 효과(스탯 창 "계산에 안 넣은 효과") → 흐름표 버프. 영자는 soulBuffDefs
 function fxBuffDefs(id) {
   const ch = byId.get(id), b = state.build[id];
   if (!ch) return [];
-  return memo(`fxdefs:${id}`, () => (statsOf(ch).cs.fx ?? []).filter((g) => !/^영자 /.test(g.from))
+  const curated = new Set((GRADE_BUFFS[id] ?? []).map((d) => `조율 ${d.grade}`)); // 손으로 정리한 조율 단계는 자동 풀이 안 씀
+  return memo(`fxdefs:${id}`, () => (statsOf(ch).cs.fx ?? []).filter((g) => !/^영자 /.test(g.from) && !curated.has(g.from))
     .flatMap((g, gi) => textBuffDefs(g.text, g.from, `fx${gi}`, id)));
 }
 // 효과 문장 → 흐름표 버프. 문장마다 발동(가장 앞에 나오는 것): 교체 등장·액티브·궁극·패시브·강공/일반 공격 = 그 칸,
@@ -710,7 +779,79 @@ function pushAction(st) {
 }
 
 // 스킬 버튼에 흐름표 몇 번째 칸인지 번호(많으면 ×횟수). 흐름표가 바뀔 때마다(renderFlow) 새로
+// 탄약(사용자 12-09, 루비 설명문): 강공·극한 반격·정확한 방어 +1발, 루비가 각인을 쓰면 12발로 채움(패시브 — 궁극의
+// 무한 탄약도 각인 소모라 같이 채워짐), 강화 일반 공격 1타 = 1발. 최대 12, 시작 0. 키 = "슬롯:칸"
+// 궁극의 무한 탄약은 안 넣고, 각인을 소모했을 때 전탄 장전(12발)으로만(사용자 12-09)
+const AMMO = { 103002: { max: 12, gain: { "1:4": 1, "4:1": 1, "4:2": 1 }, use: { "1:1": 1 }, refill: true } };
+function ammoTrack(steps, marks) {
+  const cur = {};
+  return steps.map((st, i) => {
+    const a = AMMO[st.c];
+    if (!a || st.kibo != null || st.mark) return null;
+    const k = `${st.slot}:${st.param}`, before = cur[st.c] ?? 0;
+    let n = before - (a.use[k] ?? 0);
+    const short = n < 0;
+    n = Math.max(0, n);
+    if (a.gain[k]) n = Math.min(a.max, n + a.gain[k]);
+    if (a.refill && marks?.[i]?.use?.length) n = a.max;
+    cur[st.c] = n;
+    return { before, after: n, short };
+  });
+}
+const ammoNow = (cid) => {
+  const t = ammoTrack(state.steps, simulateMarks(state.steps, comboHits(state.steps)));
+  for (let i = t.length - 1; i >= 0; i--) if (t[i] && state.steps[i].c === cid) return t[i].after;
+  return 0;
+};
+
+// 게이지(사용자 12-09, 도산소옥 「인연도」): 강공 한 번 = 9타(사용자 실측: 보스에 강공 2번 18콤보) × 명중당 5pt = +45,
+// 조율 1부터 명중당 +3pt 더(×9 = +27, 1돌이면 2번에 참 — 사용자 확인). 특수 강공 +40, 극한 반격 +4, 완벽 패링 +40.
+// 100pt가 차면(또는 궁극) 「인연 맺기」 — 흐름표엔 끝이 없어 그 뒤 끝까지 상태로 본다. 상태 전용 행동은 그 전엔 못 누름
+const GAUGE = { 101010: { name: "인연도", need: 100, gain: { "1:2": 45, "1:4": 40, "4:1": 4, "4:2": 40 }, gradeGain: { 1: { "1:2": 27 } }, unlock: { "3:0": true },
+  gated: ["1:1", "1:3", "1:5"], state: "「인연 맺기」" } };
+function gaugeNow(cid) {
+  const g = GAUGE[cid];
+  let pt = 0, on = false;
+  const grade = state.build[cid]?.grade ?? 0;
+  const extra = (k) => Object.entries(g.gradeGain ?? {}).reduce((a, [gr, m]) => a + (grade >= +gr ? m[k] ?? 0 : 0), 0);
+  for (const st of state.steps) {
+    if (st.c !== cid || st.kibo != null || st.mark) continue;
+    const k = `${st.slot}:${st.param}`;
+    if (g.unlock[k]) on = true;
+    if (!on) { pt = Math.min(g.need, pt + (g.gain[k] ?? 0) + extra(k)); if (pt >= g.need) on = true; }
+  }
+  return { pt, on };
+}
+
 function refreshActBadges() {
+  for (const cid of Object.keys(GAUGE)) {
+    const g = GAUGE[cid], btns = [...document.querySelectorAll(`#party .act[data-act^="${cid}:"]`)];
+    if (!btns.length) continue;
+    const { pt, on } = gaugeNow(Number(cid));
+    for (const b of btns) {
+      if (!g.gated.includes(b.dataset.act.split(":").slice(1).join(":"))) continue;
+      b.disabled = !on;
+      b.title = b.title.split("\n\n[게이지]")[0] + (on ? "" : `\n\n[게이지] ${g.name} ${pt}/${g.need} — 차면(또는 궁극) ${g.state}. 강공 +5·특수 강공 +40·극한 반격 +4·완벽 패링 +40`);
+    }
+    const info = document.querySelector(`#party .gauge-line[data-gauge="${cid}"]`);
+    if (info) info.textContent = on ? `${g.state} 중` : `${g.name} ${pt}/${g.need}`;
+  }
+  // 탄약이 드는 행동: 탄약 없으면 못 누름
+  const ammo = {};
+  document.querySelectorAll("#party .act[data-burst]").forEach((b) => {
+    const [c, slot, k] = b.dataset.burst.split(":"), a = AMMO[c], need = a.use[`${slot}:${k}`];
+    const n = (ammo[c] ??= ammoNow(Number(c))), shots = Math.floor(n / need);
+    b.disabled = !shots;
+    b.querySelector(".ammo").textContent = `${shots}발 · ${pct(shots * (stepValue({ c: Number(c), slot: Number(slot), param: Number(k) })?.value ?? 0))}`;
+  });
+  document.querySelectorAll("#party .act[data-act]").forEach((b) => {
+    const [c, slot, k] = b.dataset.act.split(":"), a = AMMO[c];
+    if (!a?.use[`${slot}:${k}`]) return;
+    const n = (ammo[c] ??= ammoNow(Number(c)));
+    b.disabled = n < a.use[`${slot}:${k}`];
+    // 남은 탄약은 '전탄 격발' 버튼에만 보인다(버튼 정리, 사용자 12-09)
+    b.title = b.title.split("\n\n[탄약]")[0] + `\n\n[탄약] 지금 ${n}발. 강공·극한 반격·정확한 방어 +1발, 루비가 각인을 소모하면(궁극 포함) 12발로 채움. 탄약이 없으면 못 넣음.`;
+  });
   const at = new Map();
   state.steps.forEach((st, i) => {
     if (st.mark || st.kibo != null) return;
@@ -722,7 +863,7 @@ function refreshActBadges() {
     b.classList.toggle("picked", nos.length > 0);
     if (!badge) return;
     badge.hidden = !nos.length;
-    badge.textContent = nos.length > 4 ? `×${nos.length}` : nos.join(",");
+    badge.textContent = nos.length > 1 ? `×${nos.length}` : nos.join(""); // 폭 고정: 여러 번이면 횟수만(칸 번호는 툴팁)
     badge.title = nos.length ? `흐름표 ${nos.join(", ")}번째 칸 (${nos.length}번)` : "";
   });
 }
@@ -735,7 +876,10 @@ function skillBlock(i, ch, s) {
 
   const lv = el("span", { class: "lv", title: `스킬 레벨은 별의 은총 단계가 정합니다(스탯 창에서 고름). 표 최대 Lv.${s.levels.length}` }, `Lv.${cur}`);
 
-  const acts = el("div", { class: "acts" });
+  // 버튼 묶음(사용자 12-09): 기본 → 특수 강공(따로, 눈에 띄게) → 각성·「상태」 시리즈 → 회피·도약(맨 아래, 흐리게)
+  const grp = { base: [], special: [], awake: [], move: [] };
+  const groupOf = (k) => { const n = String(s.param_ko?.[k] ?? actName(s, k));
+    return /^(회피|도약) 공격/.test(n) ? "move" : /각성|^「/.test(n) ? "awake" : /특수/.test(n) ? "special" : "base"; };
   (s.param_order ?? s.params.map((_, i) => i)).forEach((k) => { // 버튼 순서(web/skillfix.js param_order)
     if (s.param_types[k] !== "damage") return;
     const g = castOf(s, k);
@@ -743,22 +887,22 @@ function skillBlock(i, ch, s) {
     const c = comboOf(s, k);
     if (c && c.ks[0] !== k) return; // 두 속성 일반공격은 버튼 하나
     const value = c ? c.ks.reduce((a, j) => a + (row?.[j] ?? 0), 0) / c.hits : g ? g.ks.reduce((a, j) => a + (row?.[j] ?? 0), 0) / (g.hits ?? 1) : row?.[k] ?? 0;
-    acts.append(el("button", {
-      class: "act",
+    grp[groupOf(k)].push(el("button", {
+      class: `act act-${groupOf(k)}`,
       "data-act": `${ch.id}:${s.slot}:${k}`,
       title: c
         ? `누를 때마다 1타씩 쌓입니다(${c.hits}단).
 타별 배율은 공개 자료에 없어 ${c.hits}단 합계 ${pct(value * c.hits)}를 똑같이 나눈 값입니다.
 
-${skillDesc(s)}`
+${descFor(s, k)}`
         : g?.hits > 1 ? `누를 때마다 1단계씩 쌓입니다(최대 ${g.hits}단계, 일반 공격 콤보는 안 끊음).
 단계별 배율은 공개 자료에 없어 합계(${g.ks.map((j) => `${s.param_ko?.[j] ?? paramName(s.params[j])} ${pct(row?.[j] ?? 0)}`).join(" + ")})를 ${g.hits}으로 똑같이 나눈 값입니다.
 
-${skillDesc(s)}`
+${descFor(s, k)}`
         : g ? `한 번 시전에 같이 나가는 피해: ${g.ks.map((j) => `${s.param_ko?.[j] ?? paramName(s.params[j])} ${pct(row?.[j] ?? 0)}`).join(" + ")}
 
-${skillDesc(s)}`
-        : skillDesc(s),
+${descFor(s, k)}`
+        : descFor(s, k),
       onclick: () => {
         if (s.slot === 2 && k === starlinkK(ch) && kiboById.get(state.kibo[ch.id])?.skills?.some((x) => x.slot === "combo")) pushStarlink(i, ch); // 키보 합격기와 같이
         else pushAction({ p: i, c: ch.id, slot: s.slot, param: k });
@@ -769,14 +913,28 @@ ${skillDesc(s)}`
     }, c ? `${actName(s, k)} 1타` : g?.hits > 1 ? `${actName(s, k)} 1단계` : actName(s, k), el("span", { class: "v" }, c || g?.hits > 1 ? `≈${pct(value)}` : pct(value)),
       el("span", { class: "act-no", hidden: "" })));
   });
+  if (GAUGE[ch.id] && s.slot === 1) grp.awake.push(el("span", { class: "gauge-line", "data-gauge": ch.id }));
+  // 전탄 격발(사용자 12-09, 루비): 남은 탄약만큼 강화 일반 공격 1타를 한 번에 쌓는다
+  for (const key of Object.keys(AMMO[ch.id]?.use ?? {})) {
+    const [slot, k] = key.split(":").map(Number);
+    if (slot !== s.slot) continue;
+    grp.base.push(el("button", { class: "act burst", "data-burst": `${ch.id}:${key}`,
+      title: "남은 탄약을 전부 써서 강화 일반 공격 1타를 탄약 수만큼 한 번에 흐름표에 넣습니다.",
+      onclick: () => {
+        const n = Math.floor(ammoNow(ch.id) / AMMO[ch.id].use[key]);
+        if (!n) return;
+        for (let j = 0; j < n; j++) pushAction({ p: i, c: ch.id, slot, param: k });
+        save(); renderFlow(); renderResult();
+      } }, "전탄 격발", el("span", { class: "ammo" })));
+  }
 
   return el("div", { class: "skill" },
     el("div", { class: "skill-head" },
       s.icon ? img(`img/skill/${s.icon}`, "skill-icon") : svgBox(kindIcon(s.kind), "skill-icon", { style: `background:${elColor(ch)}` }),
       el("span", { class: "kind" }, KIND[s.kind]),
-      el("span", { class: "info", title: skillDesc(s) }, info),
+      el("span", { class: "info", title: descText(s) }, info),
       lv),
-    acts);
+    el("div", { class: "act-groups" }, ...Object.entries(grp).filter(([, v]) => v.length).map(([g, v]) => el("div", { class: `acts acts-${g}` }, ...v))));
 }
 
 // ---------- 키보: 이름 입력(자동완성) + 목록 선택 ----------
@@ -1003,7 +1161,7 @@ function renderFlow() {
       class: `node${st.p === 0 ? " main" : ""}${st.pair ? " paired" : ""}`,
       style: `--el:${elColor(v.ch)}`,
       draggable: "true",
-      title: `${v.kibo ? `키보 ${kiboLabel(v.kibo)} · ${v.skill.label}` : skillName(v.skill)}${markTip(marks[idx])}${kxTip}\n\n${skillDesc(v.skill)}\n\n누르면 지웁니다`,
+      title: `${v.kibo ? `키보 ${kiboLabel(v.kibo)} · ${v.skill.label}` : skillName(v.skill)}${markTip(marks[idx])}${kxTip}\n\n${v.kibo ? skillDesc(v.skill) : descFor(v.skill, st.param)}\n\n누르면 지웁니다`,
       onclick: () => changeSteps(() => removeStep(idx)),
       ondragstart: (e) => { dragFrom = idx; e.currentTarget.classList.add("dragging"); },
       ondragend: (e) => e.currentTarget.classList.remove("dragging"),
@@ -1221,7 +1379,7 @@ function renderResult() {
 
 // ---------- 캐릭터 스탯 창 ----------
 // 카드의 "스탯" 버튼 → 창: 별의 은총·조율·영자(성급)·장비 고르기 + 최종 스탯과 출처
-// 레벨 상한 개방(hero_rank 突破)은 Lv.100 기준이라 늘 다 넣고 고르는 칸이 없다. 이 게임에서 '돌파'라 부르는 건 조율(사용자 12-09)
+// 레벨 상한 개방(hero_rank 突破)의 스탯 칸은 게임 화면 값에 안 들어가 계산에서 뺐다(build.js). 이 게임에서 '돌파'라 부르는 건 조율(사용자 12-09)
 function statButton(ch) {
   const { f } = statsOf(ch);
   return el("button", { class: "tag stat-btn", title: "캐릭터 세팅과 상세 스탯", onclick: () => openStats(ch) },
@@ -1286,7 +1444,6 @@ function statContent(ch) {
           ...Object.entries(ru.skillUp ?? {}).map(([k, v]) => el("span", { class: "rune-skill" }, ` ${SK[k] ?? k} Lv +${v}`)))),
           Object.keys(t.promo ?? {}).length ? el("li", { class: "rune-promo" }, `승급 보너스 ${attrTxt(t.promo)}`) : "")))));
   }
-  if (r.max.rank) out.push(el("div", { class: "base-note" }, `레벨 상한 개방 ${r.max.rank}번(Lv.50→100)은 Lv.100 기준이라 늘 포함합니다.`));
 
   // 영자
   out.push(el("h4", {}, "영자"));
@@ -2072,6 +2229,7 @@ function renderAll() {
 }
 
 async function main() {
+  globalThis.azurDebug = { evaluate: () => evaluateRaw(), textBuffDefs, fxParse, descFor, byId: (id) => byId.get(id), all: () => [...byId.values()] }; // 시험용(헤드리스 확인)
   // 미출시 캐릭터는 공개본에 안 넣는다(12-09 사용자: 정식 버전 아니면 책잡힐 위험). 따로 둔 것: data/unreleased/
   CHARS = applyCasts(applySkillFix(await (await fetch("data/characters.json")).json())); // 스킬 보정(web/skillfix.js) + 한 번 시전 묶음(web/casts.js)
   byId = new Map(CHARS.map((c) => [c.id, c]));
