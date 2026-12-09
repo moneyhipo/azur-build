@@ -280,7 +280,7 @@ function comboHits(steps) {
       return { n: shotN, of: w.length, shot: true };
     }
     const v = stepValue(st);
-    if (v?.combo?.stage) { // 여러 단계 묶음(페페 각성 강공): 바로 앞이 같은 행동이면 다음 단계. 일반공격 콤보는 안 끊음
+    if (v?.combo?.stage) { // 여러 단계 묶음(페페 각성 강공): 바로 앞이 같은 행동(사이에 같은 캐릭터 일반공격만 있어도)이면 다음 단계. 일반공격 콤보는 안 끊음
       const same = sPrev && sPrev.c === st.c && sPrev.slot === st.slot && sPrev.param === st.param && sAt === iStep - 1;
       sN = same ? (sN % v.combo.hits) + 1 : 1;
       sPrev = st; sAt = iStep++;
@@ -297,6 +297,8 @@ function comboHits(steps) {
     const cont = n && prev.c === st.c && prev.slot === st.slot && prev.param === st.param;
     n = cont ? (n % c.hits) + 1 : next && prev?.c === st.c ? next : 1;
     next = 0; prev = st;
+    // 같은 캐릭터 일반공격은 여러 단계 묶음도 안 끊는다(사용자 12-10 페페: 일반 공격 ↔ 각성 강공을 섞어도 서로 콤보 유지)
+    if (sPrev?.c === st.c && sAt === iStep - 2) sAt = iStep - 1;
     return { n, of: c.hits };
   });
 }
