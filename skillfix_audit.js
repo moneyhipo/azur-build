@@ -121,12 +121,12 @@ export const AUDIT_FIX = {
   {
    "slot": 3,
    "rename": {
-    "0": "궁극 스킬 (연쇄 번개 18회 포함)"
+    "0": "궁극 스킬 (적 하나: 연쇄 번개 1회 포함)"
    },
    "merge": {
     "into": 0,
     "from": 1,
-    "times": 18
+    "times": 1
    }
   },
   {
