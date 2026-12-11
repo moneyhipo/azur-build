@@ -3,8 +3,9 @@ import { kindIcon, kiboArt } from "./art.js?v=c12c859a85";
 import { MARK_RULES, MARK_EFFECTS } from "./marks.js?v=03ef58feaa";
 import { applySkillFix } from "./skillfix.js?v=3da2578f33";
 import { SKILL_BUFFS } from "./skillbuffs.js?v=f4a45dca26";
-import { GRADE_BUFFS } from "./gradebuffs.js?v=25faaa3823";
+import { GRADE_BUFFS } from "./gradebuffs.js?v=5950b864d0";
 import { applyCasts, castOf } from "./casts.js?v=6ef8782133";
+import { readKiboShot, GRADE_LV } from "./shot.js?v=9f31d6d454";
 import { DATA as BD, loadBuildData, charStats, finalStats, stepDamage, overDamage, MARK_MAX, resolveBuild, statName, isPct,
   talentSkillUp, SKILL_UP_SLOT, soulStar, soulStarMax, soulSkillText, kiboBondLv, kiboBondMax,
   kiboSS, KIBO_SS_MAX, KIBO_SS_DEFAULT, kiboBuffText, kiboBuffHits, fromAttrId, kiboUseStats, kiboFinal, kiboPartyStats, finalWith, breakDamage, overAfter, kiboDnaSlots, fxParse,
@@ -1120,6 +1121,7 @@ function kiboBlock(ch, i) {
   return el("div", { class: "kibo" },
     el("div", { class: "skill-head" },
       el("span", { class: "kind" }, "키보"),
+      noData ? null : kiboShotButton(ch),
       cur ? el("button", { class: "ghost kibo-out", title: "키보 빼기", onclick: () => setKibo(ch, null) }, "빼기 ✕") : null),
     el("div", { class: "kibo-body" },
       cur ? kiboPic(cur) : null,
@@ -1765,7 +1767,7 @@ function kiboStatInputs(k, ch) {
       `${g}${/\d/.test(g) ? "단계" : ""} ${isPct ? `+${Math.round(KIBO_POT_CRIT[i] * 1000) / 10}%` : `${Math.round(KIBO_POT[i] * 100)}%`}`)));
   const lvOpts = Array.from({ length: KIBO_LV_MAX }, (_, i) => el("option", { value: i + 1, selected: kiboLv(b) === i + 1 ? "" : null }, `Lv.${i + 1}`));
   return el("div", { class: "kibo-stats" },
-    el("div", { class: "dna-head" }, el("b", {}, `${k.name} 상세 스탯`),
+    el("div", { class: "dna-head" }, el("b", {}, `${k.name} 상세 스탯`), kiboShotButton(ch),
       el("label", { class: "pick" }, el("span", {}, "키보 레벨"),
         el("select", { onchange: (e) => setBuild(ch, { kiboLv: Number(e.target.value) }) }, lvOpts))),
     // 게임 키보 화면은 HP·공격력·방어만 흰 숫자 + 초록 숫자로 나누고, 나머지는 합계 하나만 보여 준다(optimizer 문서 1.3, 사용자 12-10 "헷갈림")
@@ -1867,6 +1869,147 @@ function kiboDnaPicks(k, ch) {
 ${DNA_EST_TIP}` : "") },
       el("span", { class: `dna-badge ${DNA_CLS[DNA_GRADE(d)]}` }, DNA_GRADE(d)), " ", el("b", {}, (d.ko ?? d.zh).split("·")[0]), " ", dnaFx(d, k.ks, ch)))) : "",
     el("div", { class: "faint-note" }, "선천 1 + 인자 최대 7칸(반짝 키보는 그중 한 칸이 플래티넘). 선천·플래티넘 목록은 이 키보 종족 것만. 게임 값을 넣었으면 키보 스탯(6개)엔 인자를 다시 더하지 않습니다."));
+}
+
+// ---------- 키보 스샷으로 채우기(web/shot.js) ----------
+// 게임 「키보 먹이 주기」 화면 캡처를 붙여넣으면 키보·레벨·상세 스탯 6개·잠재력 등급·인자를 읽어 미리보기 → 「적용」
+const SHOT_STATS = [["hp", "HP", false], ["atk", "공격력", false], ["def", "방어", false], ["crit", "치명타율", true], ["over", "초월 강도", false], ["brk", "강인성 파괴치", false]];
+const SHOT_SLOT_KO = { innate: "선천", special: "✦ 플래티넘", normal: "인자" };
+function kiboShotButton(ch) {
+  return el("button", { class: "ghost shot-btn", title: "게임 「키보 먹이 주기」·「키보 오두막」·「편성」 화면 스샷을 붙여넣어 키보·레벨·스탯·인자 채우기", onclick: () => openKiboShot(ch) }, "📷 스샷으로 채우기");
+}
+function openKiboShot(ch) {
+  $("#shot-dlg")?.remove();
+  const dlg = el("dialog", { id: "shot-dlg", class: "stat-dlg shot-dlg", style: `--el:${elColor(ch)}`,
+    onclose: () => { document.removeEventListener("paste", onPaste); dlg.remove(); },
+    onclick: (e) => { if (e.target === dlg) dlg.close(); } });
+  const body = el("div", { class: "dlg-body" });
+  const status = el("div", { class: "faint-note shot-status" });
+  const file = el("input", { type: "file", accept: "image/*", style: "display:none", onchange: (e) => e.target.files[0] && run(e.target.files[0]) });
+  const drop = el("div", { class: "shot-drop", tabindex: "0", onclick: () => file.click(),
+    ondragover: (e) => { e.preventDefault(); drop.classList.add("over"); }, ondragleave: () => drop.classList.remove("over"),
+    ondrop: (e) => { e.preventDefault(); drop.classList.remove("over"); const f = [...e.dataTransfer.files].find((x) => x.type.startsWith("image/")); if (f) run(f); } },
+    el("b", {}, "여기에 Ctrl+V로 붙여넣기"), el("small", {}, "또는 이미지 파일을 끌어다 놓기 · 눌러서 고르기"));
+  function onPaste(e) {
+    const f = [...(e.clipboardData?.files ?? [])].find((x) => x.type.startsWith("image/"));
+    if (f) { e.preventDefault(); run(f); }
+  }
+  document.addEventListener("paste", onPaste);
+  body.append(
+    el("div", { class: "faint-note" }, "게임 「키보 먹이 주기」·「키보 오두막」(키보 하나 고른 상태)·「편성」(키보 정보 창 연 상태) 화면을 통째로 찍어 넣습니다(Win+Shift+S 전체 화면 캡처 또는 PrintScreen). 인자는 화면에 보이는 칸만 읽습니다. 호감도·원천맥(특기 Lv)은 오두막·편성 화면에만, 레벨은 먹이 주기·오두막 화면에만 있습니다."),
+    el("div", { class: "faint-note shot-warn" }, "⚠ 16:9 화면(1920×1080, 2560×1440 등) 기준입니다. 울트라와이드·16:10·창모드(제목줄 포함)는 위치를 짐작해 맞추므로 결과를 꼭 확인하세요."),
+    drop, file, status);
+  dlg.append(el("div", { class: "dlg-head" }, el("h3", {}, `키보 스샷으로 채우기 · ${ch.name}`), el("button", { class: "ghost", onclick: () => dlg.close() }, "닫기")), body);
+  document.body.append(dlg);
+  dlg.showModal();
+
+  let busy = false;
+  async function run(blob) {
+    if (busy) return;
+    busy = true;
+    body.querySelector(".shot-result")?.remove();
+    const url = URL.createObjectURL(blob);
+    try {
+      const img = new Image();
+      img.src = url;
+      await img.decode();
+      const kibos = KIBOS.map((k) => ({ id: k.id, name: k.name_ko })).filter((k) => k.name);
+      const dnas = Object.entries(BD.kiboDna?.dna ?? {}).map(([id, d]) => ({ id, name: d.ko ?? d.zh, slot: d.kind === "bad" ? "normal" : d.kind }));
+      const r = await readKiboShot(img, { kibos, dnas, onStatus: (t) => { status.textContent = t; } });
+      status.textContent = "";
+      body.append(shotResult(ch, img, r, () => dlg.close()));
+    } catch (e) {
+      status.textContent = `읽지 못했습니다: ${e.message ?? e}`;
+    } finally {
+      URL.revokeObjectURL(url);
+      busy = false;
+    }
+  }
+}
+// 읽은 결과 미리보기(고칠 수 있음) → 적용
+function shotResult(ch, img, r, done) {
+  const box = el("div", { class: "shot-result" });
+  // 읽은 칸 표시한 축소 그림
+  const cv = document.createElement("canvas");
+  const sc = Math.min(1, 560 / img.naturalWidth);
+  cv.width = Math.round(img.naturalWidth * sc); cv.height = Math.round(img.naturalHeight * sc);
+  const g = cv.getContext("2d");
+  g.drawImage(img, 0, 0, cv.width, cv.height);
+  g.strokeStyle = "#22c55e"; g.lineWidth = 1.5;
+  for (const [x0, y0, x1, y1] of r.boxes) g.strokeRect(x0 * sc, y0 * sc, (x1 - x0) * sc, (y1 - y0) * sc);
+  cv.className = "shot-preview";
+  // 키보
+  // 키보: 읽은 이름과 비슷한 것 위에, 그 아래 전체 목록(게임에서 키보 이름을 바꿨으면 여기서 고름)
+  const near = r.name.ranked.filter((c) => c.score >= 0.3);
+  const nearIds = new Set(near.map((c) => c.id));
+  const kSel = el("select", {}, near.map((c, i) => el("option", { value: c.id, selected: i === 0 ? "" : null }, `${c.name}${i === 0 ? "" : ` (비슷 ${Math.round(c.score * 100)}%)`}`)),
+    el("option", { value: "" }, "(키보는 그대로 두기)"),
+    el("optgroup", { label: "전체 키보" }, KIBOS.filter((k) => k.name_ko && !nearIds.has(k.id)).sort((a, b) => a.name_ko.localeCompare(b.name_ko, "ko"))
+      .map((k) => el("option", { value: k.id }, k.name_ko))));
+  if (!r.name.ranked.length || r.name.ranked[0].score < 0.5) kSel.value = "";
+  const hasSpecial = r.dna.some((d) => d.ranked[0]?.slot === "special");
+  const shiny = el("input", { type: "checkbox", checked: r.name.shiny || hasSpecial ? "" : null });
+  const lv = el("input", { type: "number", min: 1, max: KIBO_LV_MAX, value: r.lv ?? "", placeholder: "그대로", class: "shot-num" });
+  const bondMax = kiboBondMax() || 10;
+  const bond = el("input", { type: "number", min: 0, max: bondMax, value: r.bond ?? "", placeholder: "그대로", class: "shot-num" });
+  // 특기 Lv = 원천맥 단계(1~5). Lv.5는 5단계·6단계(완료) 둘 다라 지금 6단계면 그대로
+  const curSS = state.build[ch.id]?.kiboSS;
+  const ss = el("input", { type: "number", min: 1, max: KIBO_SS_MAX, value: r.sp == null ? "" : r.sp === 5 && curSS === KIBO_SS_MAX ? KIBO_SS_MAX : r.sp, placeholder: "그대로", class: "shot-num" });
+  const statRows = SHOT_STATS.map(([key, label, isP]) => {
+    const s = r.stats[key] ?? {};
+    const val = el("input", { type: "text", class: "shot-num", value: s.value == null ? "" : isP ? String(Math.round(s.value * 1000) / 10) : String(s.value) });
+    const gSel = el("select", {}, el("option", { value: "" }, "그대로"),
+      Object.entries(GRADE_LV).map(([gName, n]) => el("option", { value: n, selected: s.grade === gName ? "" : null }, gName)));
+    return { key, isP, val, gSel, row: el("tr", { class: s.value == null ? "bad" : "" }, el("td", {}, label), el("td", {}, gSel), el("td", {}, val, isP ? "%" : ""), el("td", { class: "faint" }, s.raw ?? "")) };
+  });
+  const dnaRows = r.dna.map((d) => {
+    const sel = el("select", {}, d.ranked.filter((c) => c.score >= 0.4).map((c, i) => el("option", { value: c.id, selected: i === 0 ? "" : null },
+      `${SHOT_SLOT_KO[c.slot]} · ${c.name}${i === 0 ? "" : ` (${Math.round(c.score * 100)}%)`}`)), el("option", { value: "" }, "(빼기)"));
+    return { d, sel, row: el("tr", {}, el("td", { colspan: 3 }, sel), el("td", { class: "faint" }, d.text)) };
+  });
+  const apply = () => {
+    const kid = kSel.value ? Number(kSel.value) : null;
+    if (kid && state.kibo[ch.id] !== kid) setKibo(ch, kid);
+    const b = state.build[ch.id] ?? {};
+    const kiboStats = {}, kiboPot = { ...(b.kiboPot ?? {}) };
+    for (const s of statRows) {
+      const n = Number(s.val.value.replace(/[,%\s]/g, ""));
+      if (s.val.value.trim() !== "" && Number.isFinite(n)) kiboStats[s.key] = s.isP ? n / 100 : n;
+      if (s.gSel.value) kiboPot[s.key] = Number(s.gSel.value);
+    }
+    const kiboDna = { shiny: shiny.checked, normal: [] };
+    for (const { sel } of dnaRows) {
+      const id = sel.value;
+      const d = id && BD.kiboDna?.dna?.[id];
+      if (!d) continue;
+      if (d.kind === "innate") kiboDna.innate = id;
+      else if (d.kind === "special") kiboDna.special = id;
+      else kiboDna.normal.push(id);
+    }
+    const patch = { kiboStats, kiboPot, kiboDna };
+    const n = Number(lv.value);
+    if (n >= 1 && n <= KIBO_LV_MAX) patch.kiboLv = n;
+    const bn = bond.value.trim() === "" ? NaN : Number(bond.value);
+    if (bn >= 0 && bn <= bondMax) patch.kiboBond = bn;
+    const sn = ss.value.trim() === "" ? NaN : Number(ss.value);
+    if (Number.isInteger(sn) && sn >= 1 && sn <= KIBO_SS_MAX) patch.kiboSS = sn;
+    setBuild(ch, patch);
+    done();
+  };
+  box.append(
+    el("div", { class: "shot-head" }, el("b", {}, "읽은 값"), el("small", { class: "faint" }, ` ${r.screen} 화면 · 배치 ${r.layout}${r.aspectOk ? "" : " — 16:9가 아니라 위치를 짐작함, 값 확인 필요"}`)),
+    cv,
+    el("div", { class: "shot-grid" },
+      el("label", { class: "pick" }, el("span", {}, `키보 (읽은 글자: ${r.name.text || "없음"})`), kSel),
+      el("label", { class: "pick" }, el("span", {}, "키보 레벨"), lv),
+      el("label", { class: "pick", title: "오두막 화면 키보 그림 오른쪽 아래 클로버 숫자. 먹이 주기 화면엔 없어 비워 두면 그대로" }, el("span", {}, "키보 호감도"), bond),
+      el("label", { class: "pick", title: "오두막 화면 특기(키보 특수 스킬) Lv = 원천맥 단계. 특기 Lv.5는 5단계와 6단계(완료)가 같아 보이니 완료면 6으로. 먹이 주기 화면엔 없어 비워 두면 그대로" }, el("span", {}, "원천맥(특기 Lv)"), ss),
+      el("label", { class: "pick" }, shiny, el("span", {}, " ✦ 반짝 키보"))),
+    el("table", { class: "shot-table" }, el("tbody", {}, statRows.map((s) => s.row))),
+    dnaRows.length ? el("table", { class: "shot-table" }, el("tbody", {}, dnaRows.map((x) => x.row))) : el("div", { class: "faint-note" }, "인자를 읽지 못했습니다."),
+    el("div", { class: "faint-note" }, "회색 글자는 화면에서 읽은 그대로입니다. 틀린 칸은 고친 뒤 적용하세요. 적용하면 이 키보의 상세 스탯·잠재력 등급·인자를 덮어씁니다."),
+    el("div", { class: "shot-actions" }, el("button", { class: "primary", onclick: apply }, "적용"), el("button", { class: "ghost", onclick: done }, "취소")));
+  return box;
 }
 
 // 키보 카드: 키보 스탯(추정) → 특성 → 특기(버프·각인). 이 캐릭터에게 안 걸리는 버프(속성 조건)는 흐리게

@@ -30,7 +30,8 @@ export const GRADE_BUFFS = {
     { grade: 6, id: "g6b", label: "조율 6: 「인연 맺기」 중 초월 피해 +30%", to: "self", always: true, need: "dss_bond", stats: [P("overDmg", 0.3)] },
   ],
   103002: [ // 루비
-    { grade: 1, id: "g1", label: "조율 1: 각인 소모 → 치명타 피해 +20%", to: "self", on: [{ use: true }], stats: [P("critDmg", 0.2)], note: "15초" },
+    // 12-11 공지(문구 수정): 성휴 스킬은 각인을 안 써도 발동 — 실제 효과가 원래 그랬음
+    { grade: 1, id: "g1", label: "조율 1: 성휴 스킬·각인 소모 → 치명타 피해 +20%", to: "self", on: [{ use: true }, { s: 4, k: 0 }], stats: [P("critDmg", 0.2)], note: "15초" },
     { grade: 2, id: "g2", label: "조율 2: 궁극 마지막 타 → 공격력 +10%", to: "self", on: [{ s: 3 }], stats: [P("atkPct", 0.1)], note: "30초" },
     { grade: 4, patch: "ruby_rage", set: { stack: 9 }, onN: { "3:0": 9 }, addStats: [P("dmg", 0.02)], note: "궁극 「분노」 +3(=9), 최대 9중첩, 중첩당 피해 +2%" },
     { grade: 6, id: "g6", label: "조율 6: 강화 일반 공격 배율 +15%", to: "self", always: true, stats: [P("kmult:normal", 0.15)], note: "강화 일반 공격만이지만 일반 공격 전체에 붙음(행동 종류가 같아서)" },

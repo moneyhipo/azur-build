@@ -496,3 +496,25 @@ footer.credit a { color: inherit; }
 .acts-move .act { opacity: .7; }
 .acts-move .act:hover { opacity: 1; }
 .gauge-line { align-self: center; font-size: 12px; color: var(--muted); padding: 0 4px; }
+
+/* ---------- 키보 스샷으로 채우기(web/shot.js) ---------- */
+.shot-btn { font-size: 12px; padding: 2px 10px; }
+.shot-dlg { width: min(680px, 96vw); }
+.shot-dlg .dlg-body { padding: 12px 16px 16px; overflow: auto; max-height: calc(88vh - 60px); display: grid; gap: 10px; }
+.shot-warn { color: #b45309; }
+.shot-drop { border: 2px dashed var(--line-strong); border-radius: var(--radius); padding: 22px 12px; text-align: center; display: grid; gap: 4px; cursor: pointer; color: var(--muted); }
+.shot-drop:hover, .shot-drop.over, .shot-drop:focus { border-color: var(--el); color: var(--text); outline: none; }
+.shot-status:empty { display: none; }
+.shot-result { display: grid; gap: 10px; border-top: 1px solid var(--line); padding-top: 10px; }
+.shot-preview { width: 100%; height: auto; border-radius: 8px; border: 1px solid var(--line); }
+.shot-grid { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: end; }
+.shot-grid .pick { display: grid; gap: 2px; font-size: 12px; }
+.shot-grid .pick:last-child { display: flex; align-items: center; gap: 4px; }
+.shot-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.shot-table td { padding: 3px 6px; border-bottom: 1px solid var(--line); }
+.shot-table td.faint { color: var(--faint); font-size: 11px; }
+.shot-table tr.bad td:first-child { color: #dc2626; }
+.shot-table select { max-width: 100%; }
+.shot-num { width: 90px; }
+.shot-actions { display: flex; gap: 8px; justify-content: flex-end; }
+.shot-actions .primary { background: var(--el); color: #fff; border: none; border-radius: 8px; padding: 6px 18px; font-weight: 700; }
