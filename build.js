@@ -75,7 +75,7 @@ export const DATA = { growth: null, gear: null, soul: null, kiboBond: null, kibo
 
 export async function loadBuildData(fetchJson) {
   for (const [k, file] of [["growth", "growth.json"], ["gear", "gear.json"], ["soul", "soul.json"], ["kiboBond", "kibo_bond.json"], ["kiboFx", "kibo_fx.json"], ["brk", "break.json"], ["kiboDna", "kibo_dna.json"], ["account", "account.json"]]) {
-    try { DATA[k] = await fetchJson(`data/${file}?v=f160aae328`); } catch { DATA[k] = null; }
+    try { DATA[k] = await fetchJson(`data/${file}?v=5c5527a36a`); } catch { DATA[k] = null; }
   }
   return DATA;
 }

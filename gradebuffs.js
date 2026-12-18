@@ -37,6 +37,19 @@ export const GRADE_BUFFS = {
     { grade: 6, id: "g6", label: "조율 6: 강화 일반 공격 배율 +15%", to: "self", always: true, stats: [P("kmult:normal", 0.15)], note: "강화 일반 공격만이지만 일반 공격 전체에 붙음(행동 종류가 같아서)" },
     { grade: 6, id: "g6b", label: "조율 6: 강화 일반 공격마다 방어 관통 +0.6%", to: "self", on: [{ s: 1, k: 1 }], stack: 50, stats: [P("pen", 0.006)], note: "전투 끝까지, 최대 50중첩" },
   ],
+  104001: [ // 미나모토 치요(12-18, 한국 서버 조율 문장). 3·5단계는 표 속성(mainAttr)이라 자동
+    // 1: 패시브(교체 등장) 명중 업화 +1 · 업화 얻을 때 치명타율 +5%(15초, 6중첩) · 액티브 명중 뒤 일반 공격 3단부터(marks.js)
+    { grade: 1, patch: "chiyo_karma", onN: { "4:0": 3 }, note: "교체 등장 명중 「업화」 +1(=3)" },
+    { grade: 1, id: "g1", label: "조율 1: 업화 얻을 때마다 치명타율 +5%", to: "self", on: [{ gained: "chiyo_karma" }], stack: 6, stats: [P("crit", 0.05)], note: "15초, 최대 6중첩" },
+    // 2: 최대 충전 강공 명중 업화 +1·어둠 각인 +1(marks.js)·뒤 일반 공격 3단부터 · 5단 귀수 명중 업화 +2 · 강공 배율 +100%
+    { grade: 2, patch: "chiyo_karma", onN: { "1:3": 4 }, addOn: [{ s: 1, k: 1, follow: 5, n: 2 }], note: "최대 충전 강공 「업화」 +1(=4), 5단 「귀수」 명중 +2" },
+    { grade: 2, id: "g2", label: "조율 2: 강공 배율 +100%", to: "self", always: true, stats: [P("kmult:heavy", 1)] },
+    // 4: 업화 소모 1회마다 어둠 피해 +8%(15초, 6중첩)
+    { grade: 4, id: "g4", label: "조율 4: 업화 쓸 때마다 어둠 속성 피해 +8%", to: "self", on: [{ spent: "chiyo_karma" }], stack: 6, stats: [P("eldmg:暗", 0.08)], note: "15초, 최대 6중첩(쓴 「업화」 1중첩당 1)" },
+    // 6: 궁극이 업화를 모두 쓰고 6중첩으로 채움 · 궁극 뒤 일반 공격 3단부터(marks.js) · 일반 공격 3·4·5단 배율 +100%
+    { grade: 6, patch: "chiyo_karma", onN: { "3:0": 6 }, addSpend: [{ s: 3, k: 0, all: true }], note: "궁극: 「업화」 모두 쓰고 6중첩" },
+    { grade: 6, id: "g6", label: "조율 6: 일반 공격 3·4·5단 배율 +100%", to: "self", always: true, stats: [{ stat: "kmult:normal", v: 1, hits: [3, 4, 5] }] },
+  ],
   107002: [ // 멧사
     { grade: 1, id: "g1", label: "조율 1: 궁극 배율 +12%", to: "self", always: true, stats: [P("kmult:ultimate", 0.12)] },
     { grade: 2, id: "g2", label: "조율 2: 4단 일반 공격·강공·정확한 방어 → 적이 받는 나무·바람 피해 +15%", to: "enemy", on: [{ s: 1, k: 0, hit: 4 }, { s: 1, k: 2 }, { s: 4, k: 2 }],

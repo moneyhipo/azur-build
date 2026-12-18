@@ -1,16 +1,17 @@
 import { KIND, ELEMENT_COLOR, ELEMENT, ROLE, KIBO_STAGE, KIBO_TAG, paramName, elements } from "./terms.js?v=66c6f70503";
 import { kindIcon, kiboArt } from "./art.js?v=c12c859a85";
-import { MARK_RULES, MARK_EFFECTS } from "./marks.js?v=56c0491207";
+import { MARK_RULES, MARK_EFFECTS } from "./marks.js?v=4751e24970";
 import { applySkillFix } from "./skillfix.js?v=3da2578f33";
-import { SKILL_BUFFS } from "./skillbuffs.js?v=f4a45dca26";
-import { GRADE_BUFFS } from "./gradebuffs.js?v=5950b864d0";
+import { SKILL_BUFFS } from "./skillbuffs.js?v=f4b930b37b";
+import { GRADE_BUFFS } from "./gradebuffs.js?v=80d5be898b";
+import { SOUL_BUFFS } from "./soulbuffs.js?v=9ed3ed9d6a";
 import { applyCasts, castOf } from "./casts.js?v=6ef8782133";
 import { readKiboShot, GRADE_LV } from "./shot.js?v=9f31d6d454";
 import { DATA as BD, loadBuildData, charStats, finalStats, stepDamage, overDamage, MARK_MAX, resolveBuild, statName, isPct,
   talentSkillUp, SKILL_UP_SLOT, soulStar, soulStarMax, soulSkillText, kiboBondLv, kiboBondMax,
   kiboSS, KIBO_SS_MAX, KIBO_SS_DEFAULT, kiboBuffText, kiboBuffHits, fromAttrId, kiboUseStats, kiboFinal, kiboPartyStats, finalWith, breakDamage, overAfter, kiboDnaSlots, fxParse,
   kiboLv, KIBO_LV_MAX, KIBO_POT, KIBO_POT_CRIT, KIBO_POT_GRADE, kiboPotLv, favorLv, favorMax, TOTEM_MAX, totemLv, accountLines, KIBO_LV_DEFAULT,
-  ENEMY_DEFAULT, ENEMY_REF, ENEMY_ELS, enemyDefOf, lvBase, gearQLabel, gearQ } from "./build.js?v=09c0e7ff73";
+  ENEMY_DEFAULT, ENEMY_REF, ENEMY_ELS, enemyDefOf, lvBase, gearQLabel, gearQ } from "./build.js?v=1a7dae1888";
 
 const STORE_KEY = "azur-build-v1";
 const COMBAT_KINDS = ["normal", "battle", "link", "ultimate"];
@@ -212,6 +213,7 @@ function comboOf(skill, k) {
 // 단계가 각인 규칙(marks.js)의 on과 맞는지. 두 속성 일반공격은 어느 칸으로 눌러도 같은 행동
 function ruleMatches(r, st, hitN) {
   if (r.on.s !== st.slot) return false;
+  if (r.grade && (state.build[st.c]?.grade ?? 0) < r.grade) return false; // 조율 N단계부터 생기는 규칙(치요)
   const v = stepValue(st);
   const ks = v?.combo?.ks ?? [st.param];
   return ks.includes(r.on.k) && (r.on.hit == null || r.on.hit === hitN);
@@ -269,12 +271,32 @@ function comboStageW(cid, skill, combo) {
 
 // 흐름표 단계마다 일반공격이 몇 타째인지. 같은 캐릭터의 일반공격이 이어지는 동안 1, 2, … N, 1, …
 // 다른 행동이 끼면 끊긴다(그 행동이 "普攻第X段"으로 이어 주면 X타부터)
+// 협동 공격 칸(치요 「귀수」: 일반 공격 3~5단·도약 공격 중에 같이 나감)은 콤보를 끊지 않는다 →
+// { follow: 앞 행동의 타 수(일반 공격이 아니면 0), prev: "칸:행동[@타]", cnt: 같은 행동 뒤 몇 번째 협동 공격인지 }
+const isFollowUp = (skill, k) => /「鬼手」协同/.test(skill?.params?.[k] ?? "");
 function comboHits(steps) {
+  let last = null, cnt = 0; // 협동 공격이 붙는 앞 행동(같은 캐릭터)
+  return comboHitsRaw(steps).map((r, i) => {
+    const st = steps[i];
+    if (st.kibo != null || st.mark) return r;
+    const v = stepValue(st);
+    if (v && isFollowUp(v.skill, st.param)) {
+      cnt = last?.c === st.c ? cnt + 1 : 1;
+      return { follow: last?.c === st.c ? last.n ?? 0 : 0, prev: last?.c === st.c ? last.key : null, cnt };
+    }
+    const key = `${st.slot}:${st.param}`;
+    last = { c: st.c, n: r?.n, key: r?.n ? `${key}@${r.n}` : key };
+    cnt = 0;
+    return r;
+  });
+}
+function comboHitsRaw(steps) {
   let prev = null, n = 0, next = 0;
   let sPrev = null, sN = 0, sAt = -2, iStep = 0; // 여러 단계 묶음 카운터(iStep: 키보·아머 칸을 뺀 행동 순번)
   let shotN = 0, shotPrev = null, shotAt = -2; // 발 순번(SHOTS): 바로 앞 행동이 같은 캐릭터의 같은 행동이면 다음 발
   return steps.map((st) => {
     if (st.kibo != null || st.mark) return null; // 키보 스킬·아머 파괴 칸은 캐릭터 일반공격 콤보를 끊지 않는다고 봄
+    if (isFollowUp(stepValue(st)?.skill, st.param)) return null; // 협동 공격 칸도 콤보를 안 끊음(comboHits가 채움)
     const w = shotsOf(st);
     if (w) {
       const same = shotPrev && shotPrev.c === st.c && shotPrev.slot === st.slot && shotPrev.param === st.param && shotAt === iStep - 1;
@@ -411,7 +433,8 @@ function gradeDefs(id) {
   const g = gradeOf(id), xs = (GRADE_BUFFS[id] ?? []).filter((d) => d.grade <= g);
   const patches = xs.filter((d) => d.patch);
   const base = (SKILL_BUFFS[id] ?? []).map((d) => patches.filter((p) => p.patch === d.id).reduce((a, p) => ({ ...a, ...(p.set ?? {}),
-    on: p.onN ? (a.on ?? []).map((o) => (p.onN[`${o.s}:${o.k}`] ? { ...o, n: p.onN[`${o.s}:${o.k}`] } : o)) : a.on,
+    on: [...(p.onN ? (a.on ?? []).map((o) => (p.onN[`${o.s}:${o.k}`] ? { ...o, n: p.onN[`${o.s}:${o.k}`] } : o)) : a.on ?? []), ...(p.addOn ?? [])],
+    spend: [...(a.spend ?? []), ...(p.addSpend ?? [])],
     stats: [...(a.stats ?? []), ...(p.addStats ?? [])], label: `${a.label} + 조율 ${p.grade}` }), d));
   return [...base, ...xs.filter((d) => !d.patch && !d.skip)];
 }
@@ -461,7 +484,9 @@ function soulBuffDefs(id) {
   const b = state.build[id], ch = byId.get(id);
   const so = b?.soul?.id && BD.soul?.items?.find((x) => x.id === b.soul.id);
   if (!so?.skill || so.skill.stat || (so.role && ch?.role && so.role !== ch.role)) return [];
-  return textBuffDefs(soulSkillText(so, soulStar(so, b.soul.star)), `영자 「${so.name}」`, "soul", id);
+  const star = soulStar(so, b.soul.star), pv = (x) => parseFloat(x) / (/%$/.test(String(x)) ? 100 : 1);
+  if (SOUL_BUFFS[so.id]) return SOUL_BUFFS[so.id].map((d) => ({ ...d, stats: d.stats.map(({ i, ...x }) => (i != null ? { ...x, v: pv(so.skill.v[star]?.[i]) } : x)) }));
+  return textBuffDefs(soulSkillText(so, star), `영자 「${so.name}」`, "soul", id);
   const KEYS = [[/궁극 스킬/, 3], [/액티브 스킬/, 2], [/패시브 스킬/, 4], [/강공|일반 공격/, 1]];
   const defs = [];
   text.split(/(?<=[.。])\s+/).forEach((sen, i) => { // 마침표 뒤 공백에서만(5.63%의 소수점은 안 자름)
@@ -509,11 +534,12 @@ const ofStat = (owner, of) => (of.startsWith("base:") ? statsOf(byId.get(owner))
 const sbVal = (x, owner) => (x.of ? ofStat(owner, x.of) * (x.scale ?? 1)
   : x.s != null ? levelValue(owner, x.s, x.k) * (x.scale ?? 1) : x.v);
 
-function skillBuffStats(list, target, broken = state.broken) {
+function skillBuffStats(list, target, broken = state.broken, hitN) {
   const on = new Set((list ?? []).map(({ owner, def }) => `${owner}:${def.id}`));
   return (list ?? []).filter(({ owner, def }) => (def.to !== "self" || owner === target.id)
       && (!def.need || on.has(`${owner}:${def.need}`)) && (!def.needBreak || broken))
-    .flatMap(({ owner, def, stacks }) => (def.stats ?? []).map((x) => ({ stat: x.stat, from: def.label, v: sbVal(x, owner) * stacks })));
+    .flatMap(({ owner, def, stacks }) => (def.stats ?? []).filter((x) => !x.hits || x.hits.includes(hitN)) // hits: 일반 공격 N타에만(치요 조율 6)
+      .map((x) => ({ stat: x.stat, from: def.label, v: sbVal(x, owner) * stacks })));
 }
 
 // 행동 종류(조건부 효과의 "강공 피해 증가"·"궁극 스킬 배율" 등이 붙는 곳). 일반 공격 칸에서 이름에 강공이 있으면 강공
@@ -663,11 +689,50 @@ function simulateMarks(steps, hits, broken = state.broken) {
     });
     // 스킬 버프: 이 행동이 on과 맞으면 생기거나 중첩 +1(need가 있으면 그 상태가 켜져 있어야). 다음 단계부터
     if (st.kibo == null) {
-      const ks = stepValue(st)?.combo?.ks ?? [st.param];
-      const hit = (o) => (o.any ? true : o.use ? out.use.length > 0 : o.over ? out.over.length > 0
-        : o.s === st.slot && (o.k == null || ks.includes(o.k)) && (o.hit == null || hits[i]?.n === o.hit));
+      const sv = stepValue(st), ks = sv?.combo?.ks ?? [st.param], h = hits[i];
+      const defs = buffDefs(st.c) ?? [];
+      // 쌓아 두고 쓰는 자원(res, 치요 「업화」): spend와 맞는 행동이 먼저 쓰고(gate면 모자랄 때 그 행동이 안 나감), 그 뒤 on으로 얻는다.
+      // spend: { s, k, n | all, gate, after: { "칸:행동[@타]": 그 행동 뒤 최대 횟수 } } — 협동 공격이 붙을 수 있는 앞 행동
+      const spent = {}, gainedNow = new Set();
+      for (const def of defs) for (const sp of def.spend ?? []) {
+        if (sp.s !== st.slot || (sp.k != null && !ks.includes(sp.k))) continue;
+        const key = `${st.c}:${def.id}`, cur = sbuf.get(key), have = cur?.stacks ?? 0, nm = buffName(def.label);
+        if (sp.after) {
+          const max = h?.prev ? sp.after[h.prev] ?? 0 : 0;
+          if ((h?.cnt ?? 1) > max) {
+            out.gated = max ? `${actName(sv.skill, st.param)}: 앞 행동 뒤 최대 ${max}회` : `${actName(sv.skill, st.param)}: 이어 줄 행동이 없음(${Object.keys(sp.after).map((x) => x.replace(/^1:0@(\d)$/, "일반 공격 $1단").replace("1:5", "도약 공격")).join("·")} 뒤에만)`;
+            continue;
+          }
+        }
+        const need = sp.all ? 0 : sp.n ?? 1;
+        if (sp.gate && have < need) { out.gated = `${nm} 부족(${have}/${need}) — 이 행동은 안 나감`; continue; }
+        const n = sp.all ? have : Math.min(have, need);
+        if (!n) continue;
+        spent[def.id] = (spent[def.id] ?? 0) + n;
+        if (have - n > 0) sbuf.set(key, { ...cur, stacks: have - n }); else sbuf.delete(key);
+        out.buffs.push(`${nm} −${n} (남은 ${have - n})`);
+        out.granted.push({ kind: "end", label: def.label, stacks: have - n, tip: `${nm} ${n}중첩 씀 → 남은 ${have - n} / ${def.stack}` });
+      }
+      if (out.gated) out.notes.push(out.gated);
+      const kinds = sv && !sv.kibo ? stepKinds(sv.skill, st.param) : [];
+      const hit = (o) => {
+        if (o.any) return true;
+        if (o.use) return out.use.length > 0;
+        if (o.over) return out.over.length > 0;
+        if (o.gained) return gainedNow.has(o.gained); // 그 자원을 이 행동에서 얻었을 때(얻을 때마다 1)
+        if (o.spent) return (spent[o.spent] ?? 0) > 0; // 그 자원을 이 행동에서 썼을 때(쓴 만큼)
+        if (o.marks && !o.marks.every(([e, n]) => (pool[e] ?? 0) >= n)) return false; // 각인 N개 이상 보유 중
+        if (o.kind && !kinds.includes(o.kind)) return false; // 행동 종류(heavy 강공 등)
+        if (o.s != null && o.s !== st.slot) return false;
+        if (o.k != null && !ks.includes(o.k)) return false;
+        if (o.hit != null && h?.n !== o.hit) return false;
+        if (o.follow != null && h?.follow !== o.follow) return false; // N타 뒤의 협동 공격
+        return o.s != null || o.kind != null;
+      };
       const offs = [];
-      for (const def of buffDefs(st.c) ?? []) {
+      // 자원을 얻고/쓴 것에 걸린 버프는 자원 버프 뒤에 본다
+      const late = (d) => (d.on ?? []).some((o) => o.gained || o.spent);
+      for (const def of out.gated ? [] : [...defs.filter((d) => !late(d)), ...defs.filter(late)]) {
         if ((def.off ?? []).some(hit)) offs.push(`${st.c}:${def.id}`);
         const o = def.always ? null : (def.on ?? []).find(hit);
         if (!o) continue;
@@ -682,10 +747,11 @@ function simulateMarks(steps, hits, broken = state.broken) {
           last = e;
           out.gain.push([e, n]);
         }
-        let n = o.n ?? 1;
+        let n = o.spent ? spent[o.spent] * (o.n ?? 1) : o.n ?? 1;
         for (const [bid, m] of Object.entries(def.stackBy ?? {})) if (sbuf.has(`${st.c}:${bid}`)) n = m;
         const stacks = Math.min(def.stack ?? 1, (cur?.stacks ?? 0) + n);
         sbuf.set(key, { owner: st.c, def, stacks });
+        gainedNow.add(def.id);
         out.buffs.push(`${def.label}${def.stack > 1 ? ` (${stacks}중첩)` : ""} — 다음 단계부터`);
         out.granted.push({ kind: "skill", label: def.label, stacks: def.stack > 1 ? stacks : 0, tip: skillBuffTip(def, st.c, stacks) });
       }
@@ -721,7 +787,7 @@ function simulateMarks(steps, hits, broken = state.broken) {
     }
     out.pool = { ...pool };
     // 이 단계 피해 = 조각마다 배율 × (1 + 피해 증가 합) × (1 + 받는 피해 증가 합)
-    const parts = stepParts(st, hits[i]);
+    const parts = out.gated ? [] : stepParts(st, hits[i]); // 자원이 모자라 안 나간 행동(치요 「귀수」)은 피해 0
     out.base = parts.reduce((a, q) => a + q.v, 0);
     out.applied = new Set();
     out.parts = []; // 실제 피해 계산용(web/build.js stepDamage): 조각마다 배율·피해 증가·받는 피해 증가
@@ -740,6 +806,8 @@ function simulateMarks(steps, hits, broken = state.broken) {
     }, 0);
     out.applied = [...out.applied];
     out.hasChase = [...buffs.values()].some((b) => b.needBreak);
+    out.hitN = hits[i]?.n; // 몇 타째(조율 6 치요 3~5단 배율처럼 타 수가 붙은 스탯)
+    out.res = Object.fromEntries([...sbuf].filter(([, x]) => x.def.res).map(([k, x]) => [k, x.stacks])); // 이 단계 뒤 자원
     return out;
   });
 }
@@ -942,6 +1010,20 @@ function refreshActBadges() {
     const info = document.querySelector(`#party .gauge-line[data-gauge="${cid}"]`);
     if (info) info.textContent = on ? `${g.state} 중` : `${g.name} ${pt}/${g.need}`;
   }
+  // 쌓아 두고 쓰는 자원(치요 「업화」, skillbuffs.js res): 흐름표 끝 기준 중첩 수. 모자라면 그 자원을 쓰는 행동(gate)은 못 누름
+  const resEnd = state.steps.length ? simulateMarks(state.steps, comboHits(state.steps)).at(-1)?.res ?? {} : {};
+  for (const id of state.party.filter(Boolean)) for (const def of buffDefs(id).filter((d) => d.res)) {
+    const have = resEnd[`${id}:${def.id}`] ?? 0, nm = buffName(def.label);
+    const info = document.querySelector(`#party .gauge-line[data-res="${id}:${def.id}"]`);
+    if (info) info.textContent = `${nm} ${have}/${def.stack}`;
+    for (const sp of def.spend ?? []) {
+      if (!sp.gate) continue;
+      const b = document.querySelector(`#party .act[data-act="${id}:${sp.s}:${sp.k}"]`);
+      if (!b) continue;
+      b.disabled = have < (sp.n ?? 1);
+      b.title = b.title.split("\n\n[자원]")[0] + `\n\n[자원] 지금 ${nm} ${have}/${def.stack}중첩(흐름표 끝 기준). 이 행동에 ${sp.n ?? 1}중첩을 씀 — 모자라면 못 넣음.`;
+    }
+  }
   // 탄약이 드는 행동: 탄약 없으면 못 누름
   const ammo = {};
   document.querySelectorAll("#party .act[data-burst]").forEach((b) => {
@@ -1040,6 +1122,7 @@ ${descFor(s, k)}`
       el("span", { class: "act-no", hidden: "" })));
   });
   if (GAUGE[ch.id] && s.slot === 1) grp.awake.push(el("span", { class: "gauge-line", "data-gauge": ch.id }));
+  if (s.slot === 1) for (const d of buffDefs(ch.id).filter((x) => x.res)) grp.base.push(el("span", { class: "gauge-line", "data-res": `${ch.id}:${d.id}` }));
   // 전탄 격발(사용자 12-09, 루비): 남은 탄약만큼 강화 일반 공격을 한 발씩 한 번에 쌓는다
   for (const key of Object.keys(AMMO[ch.id]?.use ?? {})) {
     const [slot, k] = key.split(":").map(Number);
@@ -1276,7 +1359,7 @@ function renderFlow() {
     // 이 단계가 받는 키보 특기 버프
     const kx = v.kibo ? [] : [...Object.entries(marks[idx].kiboUses).flatMap(([o, n]) => kiboUseStats(kbOf.get(Number(o)), n, v.ch)),
       ...[...kbOf.values()].flatMap((kb) => kiboPartyStats(kb, v.ch))]; // + 다른 캐릭터 키보의 상시 파티 효과
-    const sx = v.kibo ? [] : skillBuffStats(marks[idx].skillBuffs, v.ch);
+    const sx = v.kibo ? [] : skillBuffStats(marks[idx].skillBuffs, v.ch, undefined, marks[idx].hitN);
     const fmtX = (x) => `${buffName(x.from)} ${statName(x.stat)} +${isPct(x.stat) ? pct(x.v) : int(x.v)}`;
     const kxTip = (kx.length ? `\n\n[키보 버프] ${kx.map(fmtX).join(" / ")}` : "") + (sx.length ? `\n\n[스킬 버프] ${sx.map(fmtX).join(" / ")}` : "");
     // 이 단계에 들어간 버프(버프 이름마다 한 줄, 스탯은 묶어서)
@@ -1299,7 +1382,7 @@ function renderFlow() {
       ledger.byChar.set(st.c, ledger.prev);
     }
     const h = hits[idx];
-    const label0 = h?.stage ? `${actName(v.skill, st.param)} ${h.n}단계` : h?.shot ? `${actName(v.skill, st.param)} ${h.n}발` : h?.n ? `${actName(v.skill, st.param)} ${h.n}타` : h?.after ? `${actName(v.skill, st.param)} (${h.after}타 뒤)` : actName(v.skill, st.param);
+    const label0 = h?.stage ? `${actName(v.skill, st.param)} ${h.n}단계` : h?.shot ? `${actName(v.skill, st.param)} ${h.n}발` : h?.n ? `${actName(v.skill, st.param)} ${h.n}타` : h?.after ? `${actName(v.skill, st.param)} (${h.after}타 뒤)` : h?.follow ? `${actName(v.skill, st.param)} (${h.follow}타 중 ${h.cnt}번째)` : actName(v.skill, st.param);
     const label = st.auto ? [label0, el("span", { class: "auto", title: st.auto === "entry" ? "교체 등장 때 저절로 발동" : "퇴장 때 저절로 발동" },
       st.auto === "entry" ? " 등장 자동" : " 퇴장 자동")] : label0;
     if (idx > 0) root.append(st.pair && state.steps[idx - 1]?.pair === st.pair
@@ -1434,7 +1517,7 @@ function evaluateRaw() {
   const kiboExtra = (i, target) => [...Object.entries(marks[i].kiboUses).flatMap(([owner, n]) =>
     kiboUseStats(stats.get(Number(owner))?.cs.kibo, n, target)),
     ...[...stats.values()].flatMap((x) => kiboPartyStats(x.cs.kibo, target)),
-    ...skillBuffStats(marks[i].skillBuffs, target, marks[i].broken)];
+    ...skillBuffStats(marks[i].skillBuffs, target, marks[i].broken, marks[i].hitN)];
   const after = overAfter(marks); // 초월 뒤 15초 효과(build.js OVER_AFTER)
   const all = state.steps.map((st, i) => {
     const v = stepValue(st);
@@ -2599,7 +2682,7 @@ async function main() {
   CHARS = applyCasts(applySkillFix([...(await (await fetch("data/characters.json?v=36869a1574")).json()), ...extra])); // 스킬 보정(web/skillfix.js) + 한 번 시전 묶음(web/casts.js)
   byId = new Map(CHARS.map((c) => [c.id, c]));
   try {
-    const r = await fetch("data/kibo.json?v=34d10402d8");
+    const r = await fetch("data/kibo.json?v=e80d00b5f2");
     if (r.ok) KIBOS = await r.json();
   } catch { /* 키보 데이터 아직 없음 */ }
   kiboById = new Map(KIBOS.map((k) => [k.id, k]));
