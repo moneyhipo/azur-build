@@ -10,7 +10,7 @@ import { DATA as BD, loadBuildData, charStats, finalStats, stepDamage, overDamag
   talentSkillUp, SKILL_UP_SLOT, soulStar, soulStarMax, soulSkillText, kiboBondLv, kiboBondMax,
   kiboSS, KIBO_SS_MAX, KIBO_SS_DEFAULT, kiboBuffText, kiboBuffHits, fromAttrId, kiboUseStats, kiboFinal, kiboPartyStats, finalWith, breakDamage, overAfter, kiboDnaSlots, fxParse,
   kiboLv, KIBO_LV_MAX, KIBO_POT, KIBO_POT_CRIT, KIBO_POT_GRADE, kiboPotLv, favorLv, favorMax, TOTEM_MAX, totemLv, accountLines, KIBO_LV_DEFAULT,
-  ENEMY_DEFAULT, ENEMY_REF, ENEMY_ELS, enemyDefOf, lvBase, gearQLabel, gearQ } from "./build.js?v=299f2d8d67";
+  ENEMY_DEFAULT, ENEMY_REF, ENEMY_ELS, enemyDefOf, lvBase, gearQLabel, gearQ } from "./build.js?v=09c0e7ff73";
 
 const STORE_KEY = "azur-build-v1";
 const COMBAT_KINDS = ["normal", "battle", "link", "ultimate"];
@@ -2595,7 +2595,7 @@ async function main() {
   // 출시가 정해진 캐릭터만 data/characters_extra.json(tools/build_extra_chars.py, 12-14 치요 — 12-17 출시 전 베타 값).
   // 그 밖의 미출시 캐릭터는 공개본에 안 넣는다(12-09 사용자: 정식 버전 아니면 책잡힐 위험). 따로 둔 것: data/unreleased/
   let extra = [];
-  try { const r = await fetch("data/characters_extra.json?v=ed438f4087"); if (r.ok) extra = await r.json(); } catch { /* 없음 */ }
+  try { const r = await fetch("data/characters_extra.json?v=6cefab6ea5"); if (r.ok) extra = await r.json(); } catch { /* 없음 */ }
   CHARS = applyCasts(applySkillFix([...(await (await fetch("data/characters.json?v=36869a1574")).json()), ...extra])); // 스킬 보정(web/skillfix.js) + 한 번 시전 묶음(web/casts.js)
   byId = new Map(CHARS.map((c) => [c.id, c]));
   try {
